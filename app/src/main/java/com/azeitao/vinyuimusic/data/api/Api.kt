@@ -763,16 +763,28 @@ class Api @Inject constructor(
         if (!SpotifyTokenProvider.ensureToken(context)) {
             emit(Response.Error("Spotify not authenticated")); return@flow
         }
-        spotifyCall { Spotify.me() }.fold(
-            onSuccess = { u ->
-                emit(Response.Success(com.azeitao.vinyuimusic.data.entity.AccountModel(
+        val result = spotifyCall { Spotify.me() }
+        val u = result.getOrNull()
+        if (u == null) {
+            Log.e("Api", "getAccount failed", result.exceptionOrNull())
+            emit(Response.Error(result.exceptionOrNull()?.message ?: "error"))
+            return@flow
+        }
+        // Mesma razão do ProfileCache: baixa os bytes do avatar para um arquivo
+        // local em vez de apontar para o CDN do Facebook.
+        val avatar = com.azeitao.vinyuimusic.data.api.ProfileAvatar.localPath(
+            context,
+            u.images.maxByOrNull { it.height ?: 0 }?.url,
+        )
+        emit(
+            Response.Success(
+                com.azeitao.vinyuimusic.data.entity.AccountModel(
                     name = u.displayName ?: u.id,
                     email = u.email ?: "",
-                    imageUrl = u.images.firstOrNull()?.url ?: "",
+                    imageUrl = avatar ?: "",
                     plan = u.product?.replaceFirstChar { it.uppercase() } ?: "",
-                )))
-            },
-            onFailure = { Log.e("Api", "getAccount failed", it); emit(Response.Error(it.message ?: "error")) },
+                ),
+            ),
         )
     }
 

@@ -25,7 +25,10 @@ object ProfileCache {
     private val fetching = AtomicBoolean(false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    private var appContext: Context? = null
+
     fun ensure(context: Context) {
+        appContext = context.applicationContext
         if (name != null) return
         if (!fetching.compareAndSet(false, true)) return
         scope.launch {
@@ -33,7 +36,10 @@ object ProfileCache {
                 if (SpotifyTokenProvider.ensureToken(context)) {
                     Spotify.me().onSuccess { user ->
                         name = user.displayName ?: user.id
-                        imageUrl = user.images.firstOrNull()?.url
+                        // A URL do avatar aponta para o CDN do Facebook (conta
+                        // vinculada) e falhava no Glide — baixa para arquivo local.
+                        val biggest = user.images.maxByOrNull { it.height ?: 0 }?.url
+                        imageUrl = ProfileAvatar.localPath(context, biggest)
                     }
                 }
             } finally {
@@ -50,5 +56,7 @@ object ProfileCache {
     fun invalidate() {
         name = null
         imageUrl = null
+        appContext?.let { ProfileAvatar.clear(it) }
+        appContext = null
     }
 }

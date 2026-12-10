@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,6 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,6 +91,7 @@ import com.azeitao.vinyuimusic.data.preferences.isYoutubeLoggedIn
 import com.azeitao.vinyuimusic.data.preferences.setPrimaryMusicSource
 import com.azeitao.vinyuimusic.ui.theme.AppBackground
 import com.azeitao.vinyuimusic.ui.theme.AppPalette
+import com.azeitao.vinyuimusic.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -164,444 +173,534 @@ fun SettingsScreen(navController: NavController) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            SectionTitle("Audio quality")
-            QualityPicker(
-                title = "Streaming over Wi-Fi",
-                selected = wifiQ,
-            ) { wifiQ = it; setWifiQuality(context, it) }
-
-            QualityPicker(
-                title = "Streaming over cellular",
-                selected = cellQ,
-            ) { cellQ = it; setCellularQuality(context, it) }
-
-            QualityPicker(
-                title = "Download quality",
-                selected = dlQ,
-            ) { dlQ = it; setDownloadQuality(context, it) }
-
-            // Lossless FLAC comes from the Tidal community backend (no login) and, if
-            // connected, Deezer HiFi. Falls back to best-quality YouTube on a miss.
-            val losslessNote = if (deezerConnected) {
-                "Lossless: Tidal (free) + Deezer${if (deezerTier.isNotBlank()) " $deezerTier" else ""} — real FLAC"
-            } else {
-                "Lossless: Tidal community FLAC (no login needed) — or add Deezer HiFi below"
-            }
-            Text(
-                losslessNote,
-                color = Color(0xFFB3B3B3),
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-            )
-
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Matching")
-            SettingsSwitchRow(
-                title = "Allow video fallback",
-                subtitle = "Use regular YouTube videos only after Music song results fail",
-                checked = videoFallback,
-            ) {
-                videoFallback = it
-                setVideoFallbackEnabled(context, it)
-            }
-
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Lyrics")
-            val languageMatches = remember(languageQuery) {
-                val query = languageQuery.trim()
-                if (query.isBlank()) {
-                    emptyList()
-                } else {
-                    translateLanguages.filter { (code, name) ->
-                        code.contains(query, true) || name.contains(query, true)
-                    }.sortedWith(
-                        compareByDescending<Pair<String, String>> {
-                            it.first.equals(query, true) || it.second.equals(query, true)
-                        }.thenBy { it.second }
-                    ).take(8)
-                }
-            }
-            OutlinedTextField(
-                value = languageQuery,
-                onValueChange = {
-                    languageQuery = it
-                    if (it.isBlank()) {
-                        selectedLanguage = ""
-                        setLyricTranslateLang(context, "")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                singleLine = true,
-                label = { Text("Translate lyrics to", color = Color(0xFFB3B3B3)) },
-                placeholder = { Text("Search languages", color = Color(0xFF72728A)) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    cursorColor = AppPalette,
-                    focusedBorderColor = AppPalette,
-                    unfocusedBorderColor = Color(0xFF3A3A46),
-                    focusedLabelColor = AppPalette,
-                    unfocusedLabelColor = Color(0xFFB3B3B3),
-                    focusedContainerColor = AppBackground,
-                    unfocusedContainerColor = AppBackground,
-                ),
-            )
-            languageMatches.forEach { (code, name) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF1A1A20))
-                        .clickable {
-                            selectedLanguage = code
-                            setLyricTranslateLang(context, code)
-                            languageQuery = ""
-                        }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            SettingsCard("Fontes de música", Icons.Default.PlayArrow, "Onde o app busca as faixas") {
+                SettingsSwitchRow(
+                    title = "Spotify web playback",
+                    subtitle = "Stream tracks and podcast episodes through Spotify's own web player (needed for podcasts)",
+                    checked = webPlayback,
                 ) {
-                    Text(name, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                    Text(code, color = AppPalette, fontSize = 13.sp)
+                    webPlayback = it
+                    setWebPlaybackEnabled(context, it)
+                    com.azeitao.vinyuimusic.di.SongPlayer.webPlayerEnabled = it
                 }
-            }
-            Text(
-                text = if (selectedLanguage.isBlank()) {
-                    "Using phone language"
-                } else {
-                    "Selected: ${translateLanguages.firstOrNull { it.first == selectedLanguage }?.second ?: selectedLanguage} ($selectedLanguage)"
-                },
-                color = Color(0xFFB3B3B3),
-                fontSize = 12.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-            )
 
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Crossfade")
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Crossfade", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(
-                    if (crossfadeMs <= 0f) "Off" else "${(crossfadeMs / 1000f).let { String.format(Locale.US, "%.0f", it) }}s",
-                    color = if (crossfadeMs <= 0f) Color(0xFFB3B3B3) else AppPalette,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Text(
-                "Blend the end of a song into the start of the next",
-                color = Color(0xFFB3B3B3),
-                fontSize = 13.sp,
-            )
-            Slider(
-                value = crossfadeMs,
-                onValueChange = { crossfadeMs = it },
-                onValueChangeFinished = { setCrossfadeMs(context, crossfadeMs.toInt()) },
-                valueRange = 0f..CROSSFADE_MAX_MS.toFloat(),
-                steps = (CROSSFADE_MAX_MS / 1000) - 1, // 1-second stops
-                colors = SliderDefaults.colors(
-                    thumbColor = AppPalette,
-                    activeTrackColor = AppPalette,
-                    inactiveTrackColor = Color(0xFF333333),
-                ),
-            )
-            Spacer(Modifier.height(12.dp))
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Preload")
-
-            var preloadOn by remember { mutableStateOf(isPreloadEnabled(context)) }
-            SettingsSwitchRow(
-                title = "Preload upcoming tracks",
-                subtitle = "Cache a slice of the next tracks so switching is instant (uses data)",
-                checked = preloadOn,
-            ) {
-                preloadOn = it
-                setPreloadEnabled(context, it)
-            }
-
-            var aheadCount by remember { mutableStateOf(getPreloadAheadCount(context).toFloat()) }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Tracks ahead",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = aheadCount.toInt().toString(),
-                    color = if (preloadOn) AppPalette else Color(0xFFB3B3B3),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Slider(
-                value = aheadCount,
-                onValueChange = { aheadCount = it },
-                onValueChangeFinished = { setPreloadAheadCount(context, aheadCount.toInt()) },
-                valueRange = 1f..10f,
-                steps = 8, // 1-step stops
-                enabled = preloadOn,
-                colors = SliderDefaults.colors(
-                    thumbColor = AppPalette,
-                    activeTrackColor = AppPalette,
-                    inactiveTrackColor = Color(0xFF333333),
-                ),
-            )
-
-            var preloadKb by remember { mutableStateOf(getPreloadKb(context).toFloat()) }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Slice size",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "%.1f MB".format(preloadKb / 1024f),
-                    color = if (preloadOn) AppPalette else Color(0xFFB3B3B3),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Slider(
-                value = preloadKb,
-                onValueChange = { preloadKb = it },
-                onValueChangeFinished = { setPreloadKb(context, preloadKb.toInt()) },
-                valueRange = 256f..8192f,
-                steps = 30,
-                enabled = preloadOn,
-                colors = SliderDefaults.colors(
-                    thumbColor = AppPalette,
-                    activeTrackColor = AppPalette,
-                    inactiveTrackColor = Color(0xFF333333),
-                ),
-            )
-
-            var fullCurrent by remember { mutableStateOf(isPreloadFullCurrent(context)) }
-            SettingsSwitchRow(
-                title = "Cache the playing track in full",
-                subtitle = "Buffer 100% of the current song instead of just a slice",
-                checked = fullCurrent,
-            ) {
-                fullCurrent = it
-                setPreloadFullCurrent(context, it)
-            }
-
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Em qualidade LOSSLESS o trecho não funciona (a URL do FLAC expira). " +
-                    "Nesse modo o app baixa a faixa inteira das próximas músicas e toca do arquivo local.",
-                color = Color(0xFF8A8A8A),
-                fontSize = 11.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
-            )
-
-            // ── lossless: arquivo inteiro das próximas ──
-            var losslessPreloadOn by remember { mutableStateOf(isLosslessPrefetchEnabled(context)) }
-            SettingsSwitchRow(
-                title = "Baixar a faixa inteira (lossless)",
-                subtitle = "Pré-carrega as próximas músicas como arquivo — troca instantânea. Ocupa espaço (limpe em Downloads).",
-                checked = losslessPreloadOn,
-            ) {
-                losslessPreloadOn = it
-                setLosslessPrefetchEnabled(context, it)
-            }
-
-            var losslessAhead by remember { mutableStateOf(getLosslessPrefetchAhead(context).toFloat()) }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Faixas à frente (lossless)",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = losslessAhead.toInt().toString(),
-                    color = if (losslessPreloadOn) AppPalette else Color(0xFFB3B3B3),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Slider(
-                value = losslessAhead,
-                onValueChange = { losslessAhead = it },
-                onValueChangeFinished = { setLosslessPrefetchAhead(context, losslessAhead.toInt()) },
-                valueRange = 1f..5f,
-                steps = 3,
-                enabled = losslessPreloadOn,
-                colors = SliderDefaults.colors(
-                    thumbColor = AppPalette,
-                    activeTrackColor = AppPalette,
-                    inactiveTrackColor = Color(0xFF333333),
-                ),
-            )
-
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Music source")
-            SettingsSwitchRow(
-                title = "Spotify web playback",
-                subtitle = "Stream tracks and podcast episodes through Spotify's own web player (needed for podcasts)",
-                checked = webPlayback,
-            ) {
-                webPlayback = it
-                setWebPlaybackEnabled(context, it)
-                com.azeitao.vinyuimusic.di.SongPlayer.webPlayerEnabled = it
-            }
-
-            Spacer(Modifier.height(12.dp))
-            SourceSettingRow(
-                title = "YouTube Music",
-                subtitle = if (youtubeConnected) "Connected — explicit and age-restricted playback enabled" else "Login required for explicit and age-restricted songs",
-                selected = primarySource == MusicSource.YOUTUBE_MUSIC,
-            ) {
-                if (youtubeConnected) {
-                    primarySource = MusicSource.YOUTUBE_MUSIC
-                    setPrimaryMusicSource(context, primarySource)
-                } else {
-                    navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.YouTubeLogin.route)
+                Spacer(Modifier.height(12.dp))
+                SourceSettingRow(
+                    title = "YouTube Music",
+                    subtitle = if (youtubeConnected) "Connected — explicit and age-restricted playback enabled" else "Login required for explicit and age-restricted songs",
+                    selected = primarySource == MusicSource.YOUTUBE_MUSIC,
+                ) {
+                    if (youtubeConnected) {
+                        primarySource = MusicSource.YOUTUBE_MUSIC
+                        setPrimaryMusicSource(context, primarySource)
+                    } else {
+                        navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.YouTubeLogin.route)
+                    }
                 }
-            }
-            SourceSettingRow(
-                title = "Deezer",
-                subtitle = if (deezerConnected) "Connected${if (deezerTier.isNotBlank()) " — $deezerTier" else ""}" else "Not connected",
-                selected = primarySource == MusicSource.DEEZER,
-            ) {
-                if (deezerConnected) {
-                    primarySource = MusicSource.DEEZER
-                    setPrimaryMusicSource(context, primarySource)
-                    com.azeitao.vinyuimusic.data.preferences.setDeezerEnabled(context, true)
-                } else {
-                    navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.DeezerLogin.route)
-                }
-            }
-            Text(
-                text = if (youtubeConnected) "Reconnect YouTube Music" else "Log in to YouTube Music",
-                color = AppPalette,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.YouTubeLogin.route) }
-                    .padding(vertical = 12.dp),
-            )
-            Text(
-                text = if (deezerConnected) "Reconnect / switch account" else "Log in to Deezer",
-                color = AppPalette,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable {
+                SourceSettingRow(
+                    title = "Deezer",
+                    subtitle = if (deezerConnected) "Connected${if (deezerTier.isNotBlank()) " — $deezerTier" else ""}" else "Not connected",
+                    selected = primarySource == MusicSource.DEEZER,
+                ) {
+                    if (deezerConnected) {
+                        primarySource = MusicSource.DEEZER
+                        setPrimaryMusicSource(context, primarySource)
+                        com.azeitao.vinyuimusic.data.preferences.setDeezerEnabled(context, true)
+                    } else {
                         navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.DeezerLogin.route)
                     }
-                    .padding(vertical = 14.dp),
-            )
-            if (deezerConnected) {
+                }
                 Text(
-                    text = "Disconnect Deezer",
-                    color = Color(0xFFE57373),
-                    fontSize = 14.sp,
+                    text = if (youtubeConnected) "Reconnect YouTube Music" else "Log in to YouTube Music",
+                    color = AppPalette,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.YouTubeLogin.route) }
+                        .padding(vertical = 12.dp),
+                )
+                Text(
+                    text = if (deezerConnected) "Reconnect / switch account" else "Log in to Deezer",
+                    color = AppPalette,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .clickable {
-                            com.azeitao.vinyuimusic.data.preferences.clearDeezer(context)
-                            navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.Settings.route) {
-                                popUpTo(com.azeitao.vinyuimusic.ui.navigation.Routes.Settings.route) { inclusive = true }
-                            }
+                            navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.DeezerLogin.route)
                         }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = 14.dp),
+                )
+                if (deezerConnected) {
+                    Text(
+                        text = "Disconnect Deezer",
+                        color = Color(0xFFE57373),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                com.azeitao.vinyuimusic.data.preferences.clearDeezer(context)
+                                navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.Settings.route) {
+                                    popUpTo(com.azeitao.vinyuimusic.ui.navigation.Routes.Settings.route) { inclusive = true }
+                                }
+                            }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+
+            }
+            Spacer(Modifier.height(12.dp))
+            SettingsCard("Qualidade de áudio", Icons.Default.Star, "Wi-Fi, dados móveis e transição entre faixas") {
+                QualityPicker(
+                    title = "Streaming over Wi-Fi",
+                    selected = wifiQ,
+                ) { wifiQ = it; setWifiQuality(context, it) }
+
+                QualityPicker(
+                    title = "Streaming over cellular",
+                    selected = cellQ,
+                ) { cellQ = it; setCellularQuality(context, it) }
+
+                QualityPicker(
+                    title = "Download quality",
+                    selected = dlQ,
+                ) { dlQ = it; setDownloadQuality(context, it) }
+
+                // Lossless FLAC comes from the Tidal community backend (no login) and, if
+                // connected, Deezer HiFi. Falls back to best-quality YouTube on a miss.
+                val losslessNote = if (deezerConnected) {
+                    "Lossless: Tidal (free) + Deezer${if (deezerTier.isNotBlank()) " $deezerTier" else ""} — real FLAC"
+                } else {
+                    "Lossless: Tidal community FLAC (no login needed) — or add Deezer HiFi below"
+                }
+                Text(
+                    losslessNote,
+                    color = Color(0xFFB3B3B3),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                )
+
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Crossfade", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        if (crossfadeMs <= 0f) "Off" else "${(crossfadeMs / 1000f).let { String.format(Locale.US, "%.0f", it) }}s",
+                        color = if (crossfadeMs <= 0f) Color(0xFFB3B3B3) else AppPalette,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Text(
+                    "Blend the end of a song into the start of the next",
+                    color = Color(0xFFB3B3B3),
+                    fontSize = 13.sp,
+                )
+                Slider(
+                    value = crossfadeMs,
+                    onValueChange = { crossfadeMs = it },
+                    onValueChangeFinished = { setCrossfadeMs(context, crossfadeMs.toInt()) },
+                    valueRange = 0f..CROSSFADE_MAX_MS.toFloat(),
+                    steps = (CROSSFADE_MAX_MS / 1000) - 1, // 1-second stops
+                    colors = SliderDefaults.colors(
+                        thumbColor = AppPalette,
+                        activeTrackColor = AppPalette,
+                        inactiveTrackColor = Color(0xFF333333),
+                    ),
                 )
             }
-
             Spacer(Modifier.height(12.dp))
-            SectionTitle("Soulseek (experimental)")
-            val soulseekScope = rememberCoroutineScope()
-            var soulseekOn by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isSoulseekEnabled(context)) }
-            SettingsSwitchRow(
-                title = "Soulseek lossless fallback",
-                subtitle = "With Lossless selected, fetch FLACs from Soulseek (peer-to-peer) for playback and downloads. Uses data and shows your IP to peers.",
-                checked = soulseekOn,
-            ) {
-                soulseekOn = it
-                com.azeitao.vinyuimusic.data.preferences.setSoulseekEnabled(context, it)
-                // Off: leave the network now and close the listening port.
-                // disconnect() is blocking network I/O, so run it off the main
-                // thread on a managed scope instead of a raw throwaway Thread.
-                if (!it) soulseekScope.launch(Dispatchers.IO) {
-                    com.azeitao.vinyuimusic.soulseek.SoulseekClient.disconnect()
+            SettingsCard("Pré-carregamento", ImageVector.vectorResource(R.drawable.ic_download), "Deixa a troca de música instantânea") {
+
+                var preloadOn by remember { mutableStateOf(isPreloadEnabled(context)) }
+                SettingsSwitchRow(
+                    title = "Preload upcoming tracks",
+                    subtitle = "Cache a slice of the next tracks so switching is instant (uses data)",
+                    checked = preloadOn,
+                ) {
+                    preloadOn = it
+                    setPreloadEnabled(context, it)
                 }
+
+                var aheadCount by remember { mutableStateOf(getPreloadAheadCount(context).toFloat()) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Tracks ahead",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = aheadCount.toInt().toString(),
+                        color = if (preloadOn) AppPalette else Color(0xFFB3B3B3),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Slider(
+                    value = aheadCount,
+                    onValueChange = { aheadCount = it },
+                    onValueChangeFinished = { setPreloadAheadCount(context, aheadCount.toInt()) },
+                    valueRange = 1f..10f,
+                    steps = 8, // 1-step stops
+                    enabled = preloadOn,
+                    colors = SliderDefaults.colors(
+                        thumbColor = AppPalette,
+                        activeTrackColor = AppPalette,
+                        inactiveTrackColor = Color(0xFF333333),
+                    ),
+                )
+
+                var preloadKb by remember { mutableStateOf(getPreloadKb(context).toFloat()) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Slice size",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "%.1f MB".format(preloadKb / 1024f),
+                        color = if (preloadOn) AppPalette else Color(0xFFB3B3B3),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Slider(
+                    value = preloadKb,
+                    onValueChange = { preloadKb = it },
+                    onValueChangeFinished = { setPreloadKb(context, preloadKb.toInt()) },
+                    valueRange = 256f..8192f,
+                    steps = 30,
+                    enabled = preloadOn,
+                    colors = SliderDefaults.colors(
+                        thumbColor = AppPalette,
+                        activeTrackColor = AppPalette,
+                        inactiveTrackColor = Color(0xFF333333),
+                    ),
+                )
+
+                var fullCurrent by remember { mutableStateOf(isPreloadFullCurrent(context)) }
+                SettingsSwitchRow(
+                    title = "Cache the playing track in full",
+                    subtitle = "Buffer 100% of the current song instead of just a slice",
+                    checked = fullCurrent,
+                ) {
+                    fullCurrent = it
+                    setPreloadFullCurrent(context, it)
+                }
+
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Em qualidade LOSSLESS o trecho não funciona (a URL do FLAC expira). " +
+                        "Nesse modo o app baixa a faixa inteira das próximas músicas e toca do arquivo local.",
+                    color = Color(0xFF8A8A8A),
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
+                )
+
+                // ── lossless: arquivo inteiro das próximas ──
+                var losslessPreloadOn by remember { mutableStateOf(isLosslessPrefetchEnabled(context)) }
+                SettingsSwitchRow(
+                    title = "Baixar a faixa inteira (lossless)",
+                    subtitle = "Pré-carrega as próximas músicas como arquivo — troca instantânea. Ocupa espaço (limpe em Downloads).",
+                    checked = losslessPreloadOn,
+                ) {
+                    losslessPreloadOn = it
+                    setLosslessPrefetchEnabled(context, it)
+                }
+
+                var losslessAhead by remember { mutableStateOf(getLosslessPrefetchAhead(context).toFloat()) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Faixas à frente (lossless)",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = losslessAhead.toInt().toString(),
+                        color = if (losslessPreloadOn) AppPalette else Color(0xFFB3B3B3),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Slider(
+                    value = losslessAhead,
+                    onValueChange = { losslessAhead = it },
+                    onValueChangeFinished = { setLosslessPrefetchAhead(context, losslessAhead.toInt()) },
+                    valueRange = 1f..5f,
+                    steps = 3,
+                    enabled = losslessPreloadOn,
+                    colors = SliderDefaults.colors(
+                        thumbColor = AppPalette,
+                        activeTrackColor = AppPalette,
+                        inactiveTrackColor = Color(0xFF333333),
+                    ),
+                )
+
             }
-            if (soulseekOn) {
-                // Live status, so a failing login or search is visible instead of silent.
-                var slskStatus by remember { mutableStateOf("") }
-                LaunchedEffect(Unit) {
-                    while (true) {
-                        val account = com.azeitao.vinyuimusic.soulseek.SoulseekClient.loggedInAs
-                        val drops = com.azeitao.vinyuimusic.soulseek.SoulseekClient.drops
-                        slskStatus = (if (account != null) "Connected as $account" else "Not connected") +
-                            (if (drops > 0) " · connection dropped $drops×" else "") +
-                            "\nLast: " + com.azeitao.vinyuimusic.soulseek.SoulseekSource.lastStatus
-                        kotlinx.coroutines.delay(2_000)
+            Spacer(Modifier.height(12.dp))
+            SettingsCard("Conteúdo", Icons.Default.List, "Como as faixas são encontradas e as letras") {
+                SettingsSwitchRow(
+                    title = "Allow video fallback",
+                    subtitle = "Use regular YouTube videos only after Music song results fail",
+                    checked = videoFallback,
+                ) {
+                    videoFallback = it
+                    setVideoFallbackEnabled(context, it)
+                }
+
+                Spacer(Modifier.height(8.dp))
+                val languageMatches = remember(languageQuery) {
+                    val query = languageQuery.trim()
+                    if (query.isBlank()) {
+                        emptyList()
+                    } else {
+                        translateLanguages.filter { (code, name) ->
+                            code.contains(query, true) || name.contains(query, true)
+                        }.sortedWith(
+                            compareByDescending<Pair<String, String>> {
+                                it.first.equals(query, true) || it.second.equals(query, true)
+                            }.thenBy { it.second }
+                        ).take(8)
+                    }
+                }
+                OutlinedTextField(
+                    value = languageQuery,
+                    onValueChange = {
+                        languageQuery = it
+                        if (it.isBlank()) {
+                            selectedLanguage = ""
+                            setLyricTranslateLang(context, "")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    singleLine = true,
+                    label = { Text("Translate lyrics to", color = Color(0xFFB3B3B3)) },
+                    placeholder = { Text("Search languages", color = Color(0xFF72728A)) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        cursorColor = AppPalette,
+                        focusedBorderColor = AppPalette,
+                        unfocusedBorderColor = Color(0xFF3A3A46),
+                        focusedLabelColor = AppPalette,
+                        unfocusedLabelColor = Color(0xFFB3B3B3),
+                        focusedContainerColor = AppBackground,
+                        unfocusedContainerColor = AppBackground,
+                    ),
+                )
+                languageMatches.forEach { (code, name) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFF1A1A20))
+                            .clickable {
+                                selectedLanguage = code
+                                setLyricTranslateLang(context, code)
+                                languageQuery = ""
+                            }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(name, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                        Text(code, color = AppPalette, fontSize = 13.sp)
                     }
                 }
                 Text(
-                    text = slskStatus,
+                    text = if (selectedLanguage.isBlank()) {
+                        "Using phone language"
+                    } else {
+                        "Selected: ${translateLanguages.firstOrNull { it.first == selectedLanguage }?.second ?: selectedLanguage} ($selectedLanguage)"
+                    },
                     color = Color(0xFFB3B3B3),
                     fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 6.dp),
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                 )
-            }
 
-            Spacer(Modifier.height(12.dp))
-            SectionTitle("Appearance")
-            var christmas by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isChristmasThemeEnabled(context)) }
-            SettingsSwitchRow(
-                title = "Christmas theme",
-                subtitle = "Snowflakes and frost on Home in winter (December to February).",
-                checked = christmas,
-            ) {
-                christmas = it
-                com.azeitao.vinyuimusic.data.preferences.setChristmasThemeEnabled(context, it)
             }
-
             Spacer(Modifier.height(12.dp))
-            SectionTitle("Account")
-            Text(
-                text = "Log out",
-                color = Color(0xFFE57373),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable {
-                        com.azeitao.vinyuimusic.data.api.SpotifySession.setSpDc(context, "")
-                        com.azeitao.vinyuimusic.data.api.Api.HomeCache.clear()
-                        navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.Login.route) {
-                            popUpTo(0) { inclusive = true }
+            SettingsCard("Avançado", Icons.Default.Settings, "Experimental e diagnóstico") {
+                val soulseekScope = rememberCoroutineScope()
+                var soulseekOn by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isSoulseekEnabled(context)) }
+                SettingsSwitchRow(
+                    title = "Soulseek lossless fallback",
+                    subtitle = "With Lossless selected, fetch FLACs from Soulseek (peer-to-peer) for playback and downloads. Uses data and shows your IP to peers.",
+                    checked = soulseekOn,
+                ) {
+                    soulseekOn = it
+                    com.azeitao.vinyuimusic.data.preferences.setSoulseekEnabled(context, it)
+                    // Off: leave the network now and close the listening port.
+                    // disconnect() is blocking network I/O, so run it off the main
+                    // thread on a managed scope instead of a raw throwaway Thread.
+                    if (!it) soulseekScope.launch(Dispatchers.IO) {
+                        com.azeitao.vinyuimusic.soulseek.SoulseekClient.disconnect()
+                    }
+                }
+                if (soulseekOn) {
+                    // Live status, so a failing login or search is visible instead of silent.
+                    var slskStatus by remember { mutableStateOf("") }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            val account = com.azeitao.vinyuimusic.soulseek.SoulseekClient.loggedInAs
+                            val drops = com.azeitao.vinyuimusic.soulseek.SoulseekClient.drops
+                            slskStatus = (if (account != null) "Connected as $account" else "Not connected") +
+                                (if (drops > 0) " · connection dropped $drops×" else "") +
+                                "\nLast: " + com.azeitao.vinyuimusic.soulseek.SoulseekSource.lastStatus
+                            kotlinx.coroutines.delay(2_000)
                         }
                     }
-                    .padding(vertical = 14.dp)
-            )
-            Spacer(Modifier.height(40.dp))
+                    Text(
+                        text = slskStatus,
+                        color = Color(0xFFB3B3B3),
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 6.dp),
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+                    var diagOn by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isDiagEnabled(context)) }
+                    com.azeitao.vinyuimusic.ui.screens.SettingsSwitchRow(
+                        title = "Registro de preload",
+                        subtitle = "Grava cada decisao do pre-carregamento (off por padrao)",
+                        checked = diagOn,
+                    ) {
+                        diagOn = it
+                        com.azeitao.vinyuimusic.data.preferences.setDiagEnabled(context, it)
+                        com.azeitao.vinyuimusic.di.PreloadDiag.enabled = it
+                    }
+                    Text(
+                        text = "Toque em uma musica, troque de faixa e volte aqui para copiar o registro.",
+                        color = Color(0xFF8A8A94),
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
+                    )
+                    Text(
+                        text = "Copiar registro",
+                        color = AppPalette,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                                cm?.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(
+                                        "vinyui-diag",
+                                        com.azeitao.vinyuimusic.di.PreloadDiag.dump(),
+                                    ),
+                                )
+                                android.widget.Toast.makeText(context, "Registro copiado", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                            .padding(vertical = 10.dp),
+                    )
+                    Text(
+                        text = "Limpar registro",
+                        color = Color(0xFFE57373),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { com.azeitao.vinyuimusic.di.PreloadDiag.clear() }
+                            .padding(vertical = 8.dp),
+                    )
+            }
+            Spacer(Modifier.height(12.dp))
+            SettingsCard("Conta", Icons.Default.Person, "Aparência e sessões conectadas") {
+                var christmas by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isChristmasThemeEnabled(context)) }
+                SettingsSwitchRow(
+                    title = "Christmas theme",
+                    subtitle = "Snowflakes and frost on Home in winter (December to February).",
+                    checked = christmas,
+                ) {
+                    christmas = it
+                    com.azeitao.vinyuimusic.data.preferences.setChristmasThemeEnabled(context, it)
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Log out",
+                    color = Color(0xFFE57373),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable {
+                            com.azeitao.vinyuimusic.data.api.SpotifySession.setSpDc(context, "")
+                            com.azeitao.vinyuimusic.data.api.Api.HomeCache.clear()
+                            navController.navigate(com.azeitao.vinyuimusic.ui.navigation.Routes.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                        .padding(vertical = 14.dp)
+                )
+                Spacer(Modifier.height(40.dp))
+            }
         }
+    }
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    icon: ImageVector,
+    subtitle: String,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF16161C))
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(AppPalette.copy(alpha = 0.16f)),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = AppPalette,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Color(0xFF8A8A94), fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        content()
     }
 }
 
@@ -628,17 +727,6 @@ private fun SourceSettingRow(
             Icon(Icons.Filled.Check, contentDescription = "Selected", tint = AppPalette, modifier = Modifier.size(20.dp))
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        color = AppPalette,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
-    )
 }
 
 @Composable
