@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Play Last: resume a última música tocada -->
+    <shortcut
+        android:shortcutId="play_last"
+        android:enabled="true"
+        android:icon="@drawable/ic_playing"
+        android:shortcutShortLabel="@string/shortcut_play_last_short"
+        android:shortcutLongLabel="@string/shortcut_play_last_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:targetPackage="com.azeitao.vinyuimusic"
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.azeitao.vinyuimusic.MainActivity"
+            android:data="spotui://play_last" />
+        <categories android:name="android.shortcut.convenience" />
+    </shortcut>
+
+    <!-- Liked Songs: abrir a lista de músicas curtidas -->
+    <shortcut
+        android:shortcutId="liked_songs"
+        android:enabled="true"
+        android:icon="@drawable/ic_library_big"
+        android:shortcutShortLabel="@string/shortcut_liked_short"
+        android:shortcutLongLabel="@string/shortcut_liked_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:targetPackage="com.azeitao.vinyuimusic"
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.azeitao.vinyuimusic.MainActivity"
+            android:data="spotui://liked" />
+        <categories android:name="android.shortcut.convenience" />
+    </shortcut>
+
+    <!-- Search: abrir a tela de busca -->
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_search_big"
+        android:shortcutShortLabel="@string/shortcut_search_short"
+        android:shortcutLongLabel="@string/shortcut_search_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:targetPackage="com.azeitao.vinyuimusic"
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.azeitao.vinyuimusic.MainActivity"
+            android:data="spotui://search" />
+        <categories android:name="android.shortcut.convenience" />
+    </shortcut>
+
+</shortcuts>

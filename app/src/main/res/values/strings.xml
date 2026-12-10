@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">VinyUi Music</string>
+
+    <!-- App shortcuts labels -->
+    <string name="shortcut_play_last_short">Play Last</string>
+    <string name="shortcut_play_last_long">Tocar última música</string>
+    <string name="shortcut_liked_short">Liked Songs</string>
+    <string name="shortcut_liked_long">Músicas curtidas</string>
+    <string name="shortcut_search_short">Buscar</string>
+    <string name="shortcut_search_long">Buscar músicas</string>
+    <string name="shortcut_disabled">Atalho não disponível</string>
+
+    <!-- Widget labels -->
+    <string name="widget_music_player_description">Spotui Music Player Widget</string>
+    <string name="widget_no_song_title">Nenhuma música</string>
+    <string name="widget_no_song_artist">Nenhuma música tocando</string>
+    <string name="widget_prev_desc">Música anterior</string>
+    <string name="widget_play_pause_desc">Play/Pause</string>
+    <string name="widget_next_desc">Próxima música</string>
+    <string name="widget_album_art_desc">Capa da música</string>
+</resources>

@@ -1,0 +1,25 @@
+# Build / Gradle
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+
+# Config local (caminho do SDK — específico de cada máquina)
+local.properties
+
+# IDE
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+captures/
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Assinaturas / segredos
+*.jks
+*.keystore
+google-services.json

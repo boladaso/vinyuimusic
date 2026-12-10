@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Downloads podem virar arquivo em filesDir/downloads/ (novo) ou
+         cacheDir/download_*.flac (legado). Ambos precisam estar expostos para o
+         compartilhamento via FileProvider. -->
+    <files-path name="downloads" path="downloads/" />
+    <cache-path name="app_cache" path="." />
+</paths>
