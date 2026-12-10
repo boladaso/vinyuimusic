@@ -17,6 +17,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -100,11 +101,11 @@ fun MainBottomNavigation(navController: NavHostController, bottomBarState: Mutab
                                 },
                                 label = {
                                     if (currentRoute == item.route) {
-                                        Text(color = Color.White, text = item.label, fontSize = 11.sp)
+                                        Text(color = Color.White, text = if (item.labelRes != 0) stringResource(item.labelRes) else item.label, fontSize = 11.sp)
                                     } else {
                                         Text(
                                             color = Color.Gray,
-                                            text = item.label,
+                                            text = if (item.labelRes != 0) stringResource(item.labelRes) else item.label,
                                             fontSize = 11.sp
                                         )
                                     }

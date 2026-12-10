@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VinyUi Music</string>
+
+    <!-- Pestañas -->
+    <string name="tab_home">Inicio</string>
+    <string name="tab_search">Buscar</string>
+    <string name="tab_library">Biblioteca</string>
+
+    <!-- Inicio -->
+    <string name="home_device_songs">Música de este dispositivo</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_updated">Actualizado %1$s</string>
+    <string name="home_offline">Sin conexión — feed guardado del %1$s, se actualiza al volver la conexión</string>
+
+    <!-- Ajustes: tarjetas -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_card_sources">Fuentes de música</string>
+    <string name="settings_card_sources_sub">Dónde busca las canciones la app</string>
+    <string name="settings_card_quality">Calidad de audio</string>
+    <string name="settings_card_quality_sub">Wi-Fi, datos móviles y transiciones</string>
+    <string name="settings_card_preload">Precarga</string>
+    <string name="settings_card_preload_sub">Hace instantáneo el cambio de canción</string>
+    <string name="settings_card_content">Contenido</string>
+    <string name="settings_card_content_sub">Cómo se encuentran las canciones y las letras</string>
+    <string name="settings_card_advanced">Avanzado</string>
+    <string name="settings_card_advanced_sub">Experimental y diagnóstico</string>
+    <string name="settings_card_account">Cuenta</string>
+    <string name="settings_card_account_sub">Apariencia y cuentas conectadas</string>
+
+    <!-- Precarga -->
+    <string name="settings_preload_on">Precargar las siguientes canciones</string>
+    <string name="settings_preload_on_sub">Guarda un fragmento de las próximas canciones para cambiar al instante (usa datos)</string>
+    <string name="settings_tracks_ahead">Canciones por delante</string>
+    <string name="settings_slice_size">Tamaño del fragmento</string>
+    <string name="settings_full_current">Guardar completa la canción actual</string>
+    <string name="settings_full_current_sub">Carga el 100%% de la canción actual en lugar de solo un fragmento</string>
+    <string name="settings_lossless_file">Descargar el archivo completo (lossless)</string>
+    <string name="settings_lossless_file_sub">Precarga las próximas canciones como archivos — cambio instantáneo. Ocupa espacio (límpialas en Descargas).</string>
+    <string name="settings_lossless_ahead">Canciones por delante (lossless)</string>
+
+    <!-- Diagnóstico -->
+    <string name="settings_diag_title">Registro de precarga</string>
+    <string name="settings_diag_on">Registro de precarga</string>
+    <string name="settings_diag_on_sub">Guarda cada decisión de la precarga (apagado por defecto)</string>
+    <string name="settings_diag_hint">Reproduce una canción, cambia de pista y vuelve aquí para copiar el registro.</string>
+    <string name="settings_diag_copy">Copiar registro</string>
+    <string name="settings_diag_clear">Borrar registro</string>
+
+    <!-- Idioma -->
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_auto">Seguir al dispositivo (%1$s)</string>
+    <string name="settings_language_pt">Português (Brasil)</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_es">Español</string>
+
+    <!-- Editor de etiquetas -->
+    <string name="tagedit_title">Editar información</string>
+    <string name="tagedit_close">Cerrar</string>
+    <string name="tagedit_local_origin">Archivo local</string>
+    <string name="tagedit_can_write">puede escribir directo en el archivo</string>
+    <string name="tagedit_needs_picker">escribir requiere elegir el archivo en el selector</string>
+    <string name="tagedit_grant_access">Conceder \"Acceso a todos los archivos\" (escribe sin elegir de nuevo)</string>
+    <string name="tagedit_title_field">Título</string>
+    <string name="tagedit_artist_field">Artista</string>
+    <string name="tagedit_album_field">Álbum</string>
+    <string name="tagedit_more">Más información (año, nº de pista, género…)</string>
+    <string name="tagedit_year">Año</string>
+    <string name="tagedit_track_no">Nº de pista</string>
+    <string name="tagedit_disc_no">Nº de disco</string>
+    <string name="tagedit_genre">Género</string>
+    <string name="tagedit_album_artist">Artista del álbum</string>
+    <string name="tagedit_isrc">ISRC</string>
+    <string name="tagedit_search">Buscar en Spotify</string>
+    <string name="tagedit_save">Guardar</string>
+    <string name="tagedit_pick_result">Toca un resultado para usarlo</string>
+    <string name="tagedit_how_title">¿Cómo quieres guardar?</string>
+    <string name="tagedit_how_app">Solo en esta app</string>
+    <string name="tagedit_how_app_sub">Metadatos guardados en la app (JSON local). Archivo intacto. Riesgo cero.</string>
+    <string name="tagedit_how_copy">Copia con etiquetas</string>
+    <string name="tagedit_how_copy_sub">Escribe un archivo nuevo en Música/Spotui con las etiquetas reales. El original queda intacto.</string>
+    <string name="tagedit_how_file">En el archivo original</string>
+    <string name="tagedit_how_file_sub">Escribe las etiquetas en el propio archivo. Tiene riesgo — muestra un aviso.</string>
+    <string name="tagedit_cancel">Cancelar</string>
+    <string name="tagedit_risk_title">¿Editar el archivo original?</string>
+    <string name="tagedit_risk_body">Si la app se cierra a mitad de la escritura, el archivo puede corromperse.\n\nLa app te protege: escribe en un archivo temporal, VERIFICA el resultado volviendo a leer las etiquetas y solo entonces reemplaza el original.</string>
+    <string name="tagedit_risk_backup">Mantener copia automática (.tagbak)</string>
+    <string name="tagedit_risk_ok">Permiso de escritura OK — guarda directo, sin selector.</string>
+    <string name="tagedit_risk_need">La app no tiene permiso de escritura para este archivo. Lo más fácil: conceder \"Acceso a todos los archivos\" (guarda sin elegir de nuevo). O toca \"Guardar igual\" y elige el MISMO archivo en el selector.</string>
+    <string name="tagedit_risk_grant">Conceder acceso a todos los archivos</string>
+    <string name="tagedit_risk_save">Guardar igual</string>
+    <string name="tagedit_file_needed">Archivo original no accesible</string>
+</resources>

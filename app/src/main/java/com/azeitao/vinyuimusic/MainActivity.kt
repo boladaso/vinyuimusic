@@ -30,6 +30,28 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    /**
+     * Aplica o idioma escolhido nas configurações antes de a tela existir —
+     * "auto" segue o aparelho. Assim o Compose já nasce com os resources do
+     * idioma certo (values-en, values-es …).
+     */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        val lang = com.azeitao.vinyuimusic.data.preferences.getAppLanguage(newBase)
+        val ctx =
+            if (lang.isBlank() || lang == "auto") newBase
+            else applyLocale(newBase, lang)
+        super.attachBaseContext(ctx)
+    }
+
+    private fun applyLocale(base: android.content.Context, lang: String): android.content.Context {
+        val locale = java.util.Locale.forLanguageTag(lang)
+        java.util.Locale.setDefault(locale)
+        val config = android.content.res.Configuration(base.resources.configuration)
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)
+        return base.createConfigurationContext(config)
+    }
+
     private var controllerFuture: ListenableFuture<MediaController>? = null
 
     private val notificationPermission =

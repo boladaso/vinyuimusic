@@ -163,6 +163,13 @@ class CurrentSongState @Inject constructor() {
         _playingState.value = playingState
         _songIndex.value = songIndex
         _songId.value = songId
+        // Janela de pré-carregamento: a cada troca de faixa, já dispara o cache
+        // das próximas (trecho em não-lossless, arquivo inteiro em lossless).
+        // Fica aqui (e não na tela do player) para funcionar também com o mini
+        // player, a tela desligada ou a fila avançando sozinha.
+        runCatching { com.azeitao.vinyuimusic.MyApplication.instance }.getOrNull()?.let { app ->
+            SongPlayer.prefetchQueueWindow(_queue.value, songIndex, app)
+        }
         // Feed the system media notification (MediaSession) with the current track.
         SongPlayer.setNowPlayingMeta(title, singer, coverUri)
         // Persist the current track so a fresh launch can restore the session.

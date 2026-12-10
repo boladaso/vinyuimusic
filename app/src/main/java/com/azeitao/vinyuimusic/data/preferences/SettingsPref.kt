@@ -112,6 +112,16 @@ fun setLosslessPrefetchAhead(c: Context, n: Int) =
     c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
         .edit().putInt(KEY_LOSSLESS_PRELOAD_AHEAD, n.coerceIn(1, 5)).apply()
 
+// ── Idioma do app ──
+private const val KEY_APP_LANGUAGE = "app_language"
+
+/** "auto" segue o aparelho; senão um tag de idioma ("pt-BR", "en", "es"). */
+fun getAppLanguage(c: Context): String =
+    c.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_APP_LANGUAGE, "auto") ?: "auto"
+
+fun setAppLanguage(c: Context, lang: String) =
+    c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY_APP_LANGUAGE, lang).apply()
+
 // ── Diagnóstico em tempo real (buffer copiável) ──
 private const val KEY_DIAG_ENABLED = "diag_enabled"
 

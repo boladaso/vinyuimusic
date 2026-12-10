@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -836,16 +837,19 @@ private fun HomeStatusRow(updatedAt: Long, offline: Boolean, refreshing: Boolean
         Column(Modifier.weight(1f)) {
             Text(
                 text = when {
-                    offline && updatedAt > 0 -> "Sem conexão — feed salvo"
-                    updatedAt > 0 -> "Atualizado ${java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updatedAt))}"
-                    else -> "Carregando…"
+                    offline && updatedAt > 0 -> stringResource(R.string.home_offline,
+                        java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updatedAt)))
+                    updatedAt > 0 -> stringResource(R.string.home_updated,
+                        java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updatedAt)))
+                    else -> "…"
                 },
                 color = if (offline) Color(0xFFFFB300) else Color(0xFF8A8A8A),
                 fontSize = 11.sp,
             )
             if (offline && updatedAt > 0) {
                 Text(
-                    text = "de ${java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updatedAt))} — voltando online ele atualiza",
+                    text = stringResource(R.string.home_offline,
+                        java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(updatedAt))),
                     color = Color(0xFF6E6E6E),
                     fontSize = 10.sp,
                 )
@@ -900,14 +904,14 @@ private fun DeviceSongsSection(navController: NavController) {
                 .padding(start = 16.dp, end = 8.dp),
         ) {
             Text(
-                "Músicas deste dispositivo",
+                stringResource(R.string.home_device_songs),
                 color = Color.White,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             Text(
-                "Ver tudo",
+                stringResource(R.string.home_see_all),
                 color = AppPalette,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,

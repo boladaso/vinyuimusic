@@ -828,6 +828,36 @@ object SongPlayer {
      * Baixando o arquivo, o [playSong] toca do arquivo local (linha que já
      * consulta `downloadedPathForQuery`), sem resolver URL nenhuma.
      */
+/**
+     * Pré-carrega a janela de faixas à frente a partir de [index] na [queue].
+     *
+     * Chamado do estado da faixa atual (não da tela): assim a janela é mantida
+     * sempre — com o player cheio, o mini player ou a tela desligada — em vez de
+     * só quando a tela do player está aberta.
+     */
+    fun prefetchQueueWindow(
+        queue: List<com.azeitao.vinyuimusic.data.entity.SongsModel>,
+        index: Int,
+        context: Context,
+    ) {
+        if (index < 0 || queue.isEmpty()) return
+        val ctx = context.applicationContext
+        val current = queue.getOrNull(index)
+        PreloadDiag.log(
+            "preload",
+            "janela: #$index de ${queue.size} · alvo=\"${current?.title?.take(40) ?: "?"}\"",
+        )
+        if (isLosslessQuality(ctx)) {
+            val ahead = com.azeitao.vinyuimusic.data.preferences.getLosslessPrefetchAhead(ctx)
+            (0..ahead).forEach { off -> queue.getOrNull(index + off)?.let { prefetchAsFile(it, ctx) } }
+        } else {
+            val ahead = com.azeitao.vinyuimusic.data.preferences.getPreloadAheadCount(ctx)
+            queue.getOrNull(index - 1)?.let { prefetch(it.url, ctx) }
+            (1..ahead).forEach { off -> queue.getOrNull(index + off)?.let { prefetch(it.url, ctx) } }
+            queue.getOrNull(index)?.url?.let { prefetchFull(it, ctx) }
+        }
+    }
+
     fun prefetchAsFile(song: com.azeitao.vinyuimusic.data.entity.SongsModel, context: Context) {
         val appContext = context.applicationContext
         if (song.url.isBlank()) return

@@ -58,9 +58,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.azeitao.vinyuimusic.R
 import com.azeitao.vinyuimusic.data.api.Api
 import com.azeitao.vinyuimusic.data.api.Response
 import com.azeitao.vinyuimusic.data.entity.SongsModel
@@ -323,7 +325,7 @@ fun TagEditorSheet(
             // ── cabeçalho ──
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Editar informações",
+                    stringResource(R.string.tagedit_title),
                     color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
@@ -335,7 +337,7 @@ fun TagEditorSheet(
                     strokeWidth = 2.dp,
                 )
                 Text(
-                    "Fechar",
+                    stringResource(R.string.tagedit_close),
                     color = Color(0xFFB3B3B3),
                     fontSize = 13.sp,
                     modifier = Modifier
@@ -361,16 +363,16 @@ fun TagEditorSheet(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Origem: arquivo local",
+                        stringResource(R.string.tagedit_local_origin),
                         color = Color.White,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
                         text = when {
-                            resolving -> "lendo o arquivo…"
-                            canDirect -> "pode gravar direto no arquivo"
-                            else -> "gravação exige escolher o arquivo no seletor"
+                            resolving -> "…"
+                            canDirect -> stringResource(R.string.tagedit_can_write)
+                            else -> stringResource(R.string.tagedit_needs_picker)
                         },
                         color = if (canDirect) AppPalette else Color(0xFFFFB300),
                         fontSize = 11.sp,
@@ -389,7 +391,7 @@ fun TagEditorSheet(
             // Botão de permissão total: evita ter que reescolher o arquivo.
             if (!fullAccess && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Text(
-                    "Liberar \"Acesso a todos os arquivos\" (grava sem escolher de novo)",
+                    stringResource(R.string.tagedit_grant_access),
                     color = AppPalette,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -410,7 +412,7 @@ fun TagEditorSheet(
                 enabled = !busy,
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                label = { Text("Título", color = Color(0xFFB3B3B3)) },
+                label = { Text(stringResource(R.string.tagedit_title_field), color = Color(0xFFB3B3B3)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -420,7 +422,7 @@ fun TagEditorSheet(
                 enabled = !busy,
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                label = { Text("Artista", color = Color(0xFFB3B3B3)) },
+                label = { Text(stringResource(R.string.tagedit_artist_field), color = Color(0xFFB3B3B3)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -430,7 +432,7 @@ fun TagEditorSheet(
                 enabled = !busy,
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                label = { Text("Álbum", color = Color(0xFFB3B3B3)) },
+                label = { Text(stringResource(R.string.tagedit_album_field), color = Color(0xFFB3B3B3)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(10.dp))
@@ -452,7 +454,7 @@ fun TagEditorSheet(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Mais informações (ano, nº da faixa, gênero…)",
+                    stringResource(R.string.tagedit_more),
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -465,7 +467,7 @@ fun TagEditorSheet(
                     enabled = !busy,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                    label = { Text("Ano", color = Color(0xFFB3B3B3)) },
+                    label = { Text(stringResource(R.string.tagedit_year), color = Color(0xFFB3B3B3)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -476,7 +478,7 @@ fun TagEditorSheet(
                         enabled = !busy,
                         singleLine = true,
                         textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                        label = { Text("Nº faixa", color = Color(0xFFB3B3B3)) },
+                        label = { Text(stringResource(R.string.tagedit_track_no), color = Color(0xFFB3B3B3)) },
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
@@ -485,7 +487,7 @@ fun TagEditorSheet(
                         enabled = !busy,
                         singleLine = true,
                         textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                        label = { Text("Nº disco", color = Color(0xFFB3B3B3)) },
+                        label = { Text(stringResource(R.string.tagedit_disc_no), color = Color(0xFFB3B3B3)) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -496,7 +498,7 @@ fun TagEditorSheet(
                     enabled = !busy,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                    label = { Text("Gênero", color = Color(0xFFB3B3B3)) },
+                    label = { Text(stringResource(R.string.tagedit_genre), color = Color(0xFFB3B3B3)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -506,7 +508,7 @@ fun TagEditorSheet(
                     enabled = !busy,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                    label = { Text("Artista do álbum", color = Color(0xFFB3B3B3)) },
+                    label = { Text(stringResource(R.string.tagedit_album_artist), color = Color(0xFFB3B3B3)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -516,7 +518,7 @@ fun TagEditorSheet(
                     enabled = !busy,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
-                    label = { Text("ISRC", color = Color(0xFFB3B3B3)) },
+                    label = { Text(stringResource(R.string.tagedit_isrc), color = Color(0xFFB3B3B3)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(4.dp))
@@ -537,14 +539,14 @@ fun TagEditorSheet(
                     colors = ButtonDefaults.buttonColors(containerColor = AppPalette),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(if (searching) "Buscando…" else "Buscar no Spotify", color = Color.White, fontSize = 14.sp)
+                    Text(stringResource(if (searching) R.string.tagedit_search else R.string.tagedit_search), color = Color.White, fontSize = 14.sp)
                 }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = { showHow = true },
                     enabled = !busy && !resolving && title.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A2A)),
-                ) { Text("Salvar", color = Color.White, fontSize = 14.sp) }
+                ) { Text(stringResource(R.string.tagedit_save), color = Color.White, fontSize = 14.sp) }
             }
             if (searching) {
                 Spacer(Modifier.height(10.dp))
@@ -558,7 +560,7 @@ fun TagEditorSheet(
             // ── resultados ──
             if (results.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Text("Toque para usar este resultado", color = Color(0xFFB3B3B3), fontSize = 11.sp)
+                Text(stringResource(R.string.tagedit_pick_result), color = Color(0xFFB3B3B3), fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))
                 LazyColumn(Modifier.heightIn(max = 260.dp)) {
                     items(results) { r ->
@@ -615,22 +617,22 @@ fun TagEditorSheet(
         AlertDialog(
             onDismissRequest = { showHow = false },
             containerColor = Color(0xFF1A1A1A),
-            title = { Text("Como salvar?", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.tagedit_how_title), color = Color.White, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
                     DialogOption(
-                        title = "Só neste app",
-                        subtitle = "Metadados salvos no app (JSON local). Arquivo intacto. Zero risco.",
+                        title = stringResource(R.string.tagedit_how_app),
+                        subtitle = stringResource(R.string.tagedit_how_app_sub),
                         tint = AppPalette,
                     ) { showHow = false; saveAppOnly() }
                     DialogOption(
-                        title = "Cópia com tags",
-                        subtitle = "Grava um arquivo novo em Música/Spotui com as tags de verdade. Original intacto.",
+                        title = stringResource(R.string.tagedit_how_copy),
+                        subtitle = stringResource(R.string.tagedit_how_copy_sub),
                         tint = Color.White,
                     ) { showHow = false; saveCopy() }
                     DialogOption(
-                        title = "No arquivo original",
-                        subtitle = "Grava as tags no próprio arquivo. Tem risco — abre aviso.",
+                        title = stringResource(R.string.tagedit_how_file),
+                        subtitle = stringResource(R.string.tagedit_how_file_sub),
                         tint = Color(0xFFE57373),
                     ) { showHow = false; showRisk = true }
                 }
@@ -648,7 +650,7 @@ fun TagEditorSheet(
         AlertDialog(
             onDismissRequest = { showRisk = false },
             containerColor = Color(0xFF1A1A1A),
-            title = { Text("Editar o arquivo original?", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.tagedit_risk_title), color = Color.White, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
                     Text(

@@ -90,8 +90,11 @@ import com.azeitao.vinyuimusic.data.preferences.getPrimaryMusicSource
 import com.azeitao.vinyuimusic.data.preferences.isYoutubeLoggedIn
 import com.azeitao.vinyuimusic.data.preferences.setPrimaryMusicSource
 import com.azeitao.vinyuimusic.ui.theme.AppBackground
+import com.azeitao.vinyuimusic.data.preferences.getAppLanguage
+import com.azeitao.vinyuimusic.data.preferences.setAppLanguage
 import com.azeitao.vinyuimusic.ui.theme.AppPalette
 import com.azeitao.vinyuimusic.R
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -148,7 +151,7 @@ fun SettingsScreen(navController: NavController) {
         containerColor = AppBackground,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Settings", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.settings_title), color = Color.White, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -173,7 +176,7 @@ fun SettingsScreen(navController: NavController) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            SettingsCard("Fontes de música", Icons.Default.PlayArrow, "Onde o app busca as faixas") {
+            SettingsCard(stringResource(R.string.settings_card_sources), Icons.Default.PlayArrow, stringResource(R.string.settings_card_sources_sub)) {
                 SettingsSwitchRow(
                     title = "Spotify web playback",
                     subtitle = "Stream tracks and podcast episodes through Spotify's own web player (needed for podcasts)",
@@ -255,7 +258,7 @@ fun SettingsScreen(navController: NavController) {
 
             }
             Spacer(Modifier.height(12.dp))
-            SettingsCard("Qualidade de áudio", Icons.Default.Star, "Wi-Fi, dados móveis e transição entre faixas") {
+            SettingsCard(stringResource(R.string.settings_card_quality), Icons.Default.Star, stringResource(R.string.settings_card_quality_sub)) {
                 QualityPicker(
                     title = "Streaming over Wi-Fi",
                     selected = wifiQ,
@@ -317,7 +320,7 @@ fun SettingsScreen(navController: NavController) {
                 )
             }
             Spacer(Modifier.height(12.dp))
-            SettingsCard("Pré-carregamento", ImageVector.vectorResource(R.drawable.ic_download), "Deixa a troca de música instantânea") {
+            SettingsCard(stringResource(R.string.settings_card_preload), ImageVector.vectorResource(R.drawable.ic_download), stringResource(R.string.settings_card_preload_sub)) {
 
                 var preloadOn by remember { mutableStateOf(isPreloadEnabled(context)) }
                 SettingsSwitchRow(
@@ -460,7 +463,7 @@ fun SettingsScreen(navController: NavController) {
 
             }
             Spacer(Modifier.height(12.dp))
-            SettingsCard("Conteúdo", Icons.Default.List, "Como as faixas são encontradas e as letras") {
+            SettingsCard(stringResource(R.string.settings_card_content), Icons.Default.List, stringResource(R.string.settings_card_content_sub)) {
                 SettingsSwitchRow(
                     title = "Allow video fallback",
                     subtitle = "Use regular YouTube videos only after Music song results fail",
@@ -541,7 +544,7 @@ fun SettingsScreen(navController: NavController) {
 
             }
             Spacer(Modifier.height(12.dp))
-            SettingsCard("Avançado", Icons.Default.Settings, "Experimental e diagnóstico") {
+            SettingsCard(stringResource(R.string.settings_card_advanced), Icons.Default.Settings, stringResource(R.string.settings_card_advanced_sub)) {
                 val soulseekScope = rememberCoroutineScope()
                 var soulseekOn by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isSoulseekEnabled(context)) }
                 SettingsSwitchRow(
@@ -582,8 +585,8 @@ fun SettingsScreen(navController: NavController) {
                 Spacer(Modifier.height(8.dp))
                     var diagOn by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isDiagEnabled(context)) }
                     com.azeitao.vinyuimusic.ui.screens.SettingsSwitchRow(
-                        title = "Registro de preload",
-                        subtitle = "Grava cada decisao do pre-carregamento (off por padrao)",
+                        title = stringResource(R.string.settings_diag_on),
+                        subtitle = stringResource(R.string.settings_diag_on_sub),
                         checked = diagOn,
                     ) {
                         diagOn = it
@@ -591,13 +594,13 @@ fun SettingsScreen(navController: NavController) {
                         com.azeitao.vinyuimusic.di.PreloadDiag.enabled = it
                     }
                     Text(
-                        text = "Toque em uma musica, troque de faixa e volte aqui para copiar o registro.",
+                        text = stringResource(R.string.settings_diag_hint),
                         color = Color(0xFF8A8A94),
                         fontSize = 11.sp,
                         modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 8.dp),
                     )
                     Text(
-                        text = "Copiar registro",
+                        text = stringResource(R.string.settings_diag_copy),
                         color = AppPalette,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -617,7 +620,7 @@ fun SettingsScreen(navController: NavController) {
                             .padding(vertical = 10.dp),
                     )
                     Text(
-                        text = "Limpar registro",
+                        text = stringResource(R.string.settings_diag_clear),
                         color = Color(0xFFE57373),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -629,7 +632,29 @@ fun SettingsScreen(navController: NavController) {
                     )
             }
             Spacer(Modifier.height(12.dp))
-            SettingsCard("Conta", Icons.Default.Person, "Aparência e sessões conectadas") {
+            SettingsCard(stringResource(R.string.settings_card_account), Icons.Default.Person, stringResource(R.string.settings_card_account_sub)) {
+                // ── idioma (auto segue o aparelho) ──
+                var appLang by remember { mutableStateOf(getAppLanguage(context)) }
+                Text(stringResource(R.string.settings_language), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                val act = context as? android.app.Activity
+                listOf(
+                    "auto" to stringResource(R.string.settings_language_auto,
+                        java.util.Locale.getDefault().getDisplayLanguage(java.util.Locale.getDefault())),
+                    "pt-BR" to stringResource(R.string.settings_language_pt),
+                    "en" to stringResource(R.string.settings_language_en),
+                    "es" to stringResource(R.string.settings_language_es),
+                ).forEach { (tag, label) ->
+                    SourceSettingRow(
+                        title = label,
+                        subtitle = "",
+                        selected = appLang == tag,
+                    ) {
+                        appLang = tag
+                        setAppLanguage(context, tag)
+                        act?.recreate()
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 var christmas by remember { mutableStateOf(com.azeitao.vinyuimusic.data.preferences.isChristmasThemeEnabled(context)) }
                 SettingsSwitchRow(
                     title = "Christmas theme",

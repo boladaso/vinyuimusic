@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VinyUi Music</string>
+
+    <!-- Abas -->
+    <string name="tab_home">Home</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_library">Library</string>
+
+    <!-- Home -->
+    <string name="home_device_songs">Music on this device</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_updated">Updated %1$s</string>
+    <string name="home_offline">No connection — saved feed from %1$s, it updates when you\'re back online</string>
+
+    <!-- Configurações: cartões -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_card_sources">Music sources</string>
+    <string name="settings_card_sources_sub">Where the app looks for tracks</string>
+    <string name="settings_card_quality">Audio quality</string>
+    <string name="settings_card_quality_sub">Wi-Fi, mobile data and transitions</string>
+    <string name="settings_card_preload">Preload</string>
+    <string name="settings_card_preload_sub">Makes switching songs instant</string>
+    <string name="settings_card_content">Content</string>
+    <string name="settings_card_content_sub">How tracks are matched and lyrics</string>
+    <string name="settings_card_advanced">Advanced</string>
+    <string name="settings_card_advanced_sub">Experimental and diagnostics</string>
+    <string name="settings_card_account">Account</string>
+    <string name="settings_card_account_sub">Appearance and signed-in accounts</string>
+
+    <!-- Pré-carregamento -->
+    <string name="settings_preload_on">Preload upcoming tracks</string>
+    <string name="settings_preload_on_sub">Cache a slice of the next tracks so switching is instant (uses data)</string>
+    <string name="settings_tracks_ahead">Tracks ahead</string>
+    <string name="settings_slice_size">Slice size</string>
+    <string name="settings_full_current">Cache the playing track in full</string>
+    <string name="settings_full_current_sub">Buffer 100%% of the current song instead of just a slice</string>
+    <string name="settings_lossless_file">Download the whole file (lossless)</string>
+    <string name="settings_lossless_file_sub">Preloads the next tracks as files — instant switching. Uses storage (clear them in Downloads).</string>
+    <string name="settings_lossless_ahead">Tracks ahead (lossless)</string>
+
+    <!-- Diagnóstico -->
+    <string name="settings_diag_title">Preload log</string>
+    <string name="settings_diag_on">Preload log</string>
+    <string name="settings_diag_on_sub">Records every preload decision (off by default)</string>
+    <string name="settings_diag_hint">Play a song, switch tracks and come back here to copy the log.</string>
+    <string name="settings_diag_copy">Copy log</string>
+    <string name="settings_diag_clear">Clear log</string>
+
+    <!-- Idioma -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_auto">Follow the device (%1$s)</string>
+    <string name="settings_language_pt">Português (Brasil)</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_es">Español</string>
+
+    <!-- Editor de tags -->
+    <string name="tagedit_title">Edit info</string>
+    <string name="tagedit_close">Close</string>
+    <string name="tagedit_local_origin">Local file</string>
+    <string name="tagedit_can_write">can write straight to the file</string>
+    <string name="tagedit_needs_picker">writing requires picking the file in the picker</string>
+    <string name="tagedit_grant_access">Grant \"All files access\" (writes without picking again)</string>
+    <string name="tagedit_title_field">Title</string>
+    <string name="tagedit_artist_field">Artist</string>
+    <string name="tagedit_album_field">Album</string>
+    <string name="tagedit_more">More info (year, track no., genre…)</string>
+    <string name="tagedit_year">Year</string>
+    <string name="tagedit_track_no">Track no.</string>
+    <string name="tagedit_disc_no">Disc no.</string>
+    <string name="tagedit_genre">Genre</string>
+    <string name="tagedit_album_artist">Album artist</string>
+    <string name="tagedit_isrc">ISRC</string>
+    <string name="tagedit_search">Search on Spotify</string>
+    <string name="tagedit_save">Save</string>
+    <string name="tagedit_pick_result">Tap a result to use it</string>
+    <string name="tagedit_how_title">How do you want to save?</string>
+    <string name="tagedit_how_app">In this app only</string>
+    <string name="tagedit_how_app_sub">Metadata saved inside the app (local JSON). File untouched. Zero risk.</string>
+    <string name="tagedit_how_copy">Copy with tags</string>
+    <string name="tagedit_how_copy_sub">Writes a new file to Music/Spotui with real tags. Original untouched.</string>
+    <string name="tagedit_how_file">In the original file</string>
+    <string name="tagedit_how_file_sub">Writes tags into the file itself. Some risk — shows a warning.</string>
+    <string name="tagedit_cancel">Cancel</string>
+    <string name="tagedit_risk_title">Edit the original file?</string>
+    <string name="tagedit_risk_body">If the app closes mid-write, the file may corrupt.\n\nThe app protects you: it writes to a temp file, VERIFIES the result by reading the tags back, and only then replaces the original.</string>
+    <string name="tagedit_risk_backup">Keep automatic backup (.tagbak)</string>
+    <string name="tagedit_risk_ok">Write permission OK — saves directly, no picker.</string>
+    <string name="tagedit_risk_need">The app has no write permission for this file. Easiest way: grant \"All files access\" (saves without picking again). Or tap \"Save anyway\" and pick the SAME file in the picker.</string>
+    <string name="tagedit_risk_grant">Grant all files access</string>
+    <string name="tagedit_risk_save">Save anyway</string>
+    <string name="tagedit_file_needed">Original file not accessible</string>
+</resources>

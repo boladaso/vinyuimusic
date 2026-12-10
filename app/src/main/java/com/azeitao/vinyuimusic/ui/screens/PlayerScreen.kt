@@ -297,36 +297,6 @@ fun PlayerScreen(navController: NavController) {
             }
     }
 
-    // Pré-carrega ~30% das próximas 4–5 faixas da fila (e mantém a anterior
-    // pronta) no media cache, para entrar na próxima música sem re-buferizar.
-    // A janela acompanha o avanço da fila: a chave é a faixa atual.
-    LaunchedEffect(playerViewModel.currentSongId.value, queueSongs) {
-        val idx = queueSongs.indexOfFirst { it.id == playerViewModel.currentSongId.value }
-        if (idx >= 0) {
-            val losslessOn = com.azeitao.vinyuimusic.di.SongPlayer.isLosslessQuality(context)
-            com.azeitao.vinyuimusic.di.PreloadDiag.log(
-                "player",
-                "faixa #$idx de ${queueSongs.size} · lossless=$losslessOn · alvo=\"${queueSongs[idx].title.take(40)}\"",
-            )
-            if (losslessOn) {
-                // LOSSLESS: o trecho não serve (a URL do FLAC expira). Baixa a
-                // faixa INTEIRA das próximas — o play toca do arquivo local.
-                val aheadLossless = com.azeitao.vinyuimusic.data.preferences.getLosslessPrefetchAhead(context)
-                (0..aheadLossless).forEach { offset ->
-                    queueSongs.getOrNull(idx + offset)?.let { SongPlayer.prefetchAsFile(it, context) }
-                }
-            } else {
-                val ahead = com.azeitao.vinyuimusic.data.preferences.getPreloadAheadCount(context)
-                queueSongs.getOrNull(idx - 1)?.let { SongPlayer.prefetch(it.url, context) }
-                (1..ahead).forEach { offset ->
-                    queueSongs.getOrNull(idx + offset)?.let { SongPlayer.prefetch(it.url, context) }
-                }
-                // A faixa que está tocando pode ir inteira para o cache.
-                queueSongs.getOrNull(idx)?.url?.let { SongPlayer.prefetchFull(it, context) }
-            }
-        }
-    }
-
     // Load the current track's Spotify Canvas (full-screen looping video background).
     LaunchedEffect(playerViewModel.currentSongId.value, queueSongs) {
         val track = queueSongs.firstOrNull { it.id == playerViewModel.currentSongId.value }
