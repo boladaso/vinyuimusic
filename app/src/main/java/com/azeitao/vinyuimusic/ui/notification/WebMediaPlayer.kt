@@ -26,6 +26,10 @@ class WebMediaPlayer(
     private val onAdvance: (Boolean) -> Unit,
 ) : SimpleBasePlayer(looper) {
 
+    // Local pause state — updated immediately when the media session pauses/resumes.
+    // Avoids race with SpotifyWebPlayer.isPlaying which updates via JS eval (delayed).
+    private var localPlayWhenReady = true
+
     override fun getState(): State {
         val title = currentSongState.title.value
         val artist = currentSongState.singer.value
@@ -71,7 +75,7 @@ class WebMediaPlayer(
             .setAvailableCommands(commands)
             .setPlaybackState(Player.STATE_READY)
             .setPlayWhenReady(
-                SpotifyWebPlayer.isPlaying,
+                localPlayWhenReady,
                 Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST,
             )
             .setPlaylist(listOf(itemData))
@@ -81,6 +85,7 @@ class WebMediaPlayer(
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
+        localPlayWhenReady = playWhenReady
         if (playWhenReady) SongPlayer.play() else SongPlayer.pause()
         return Futures.immediateVoidFuture()
     }
