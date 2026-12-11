@@ -109,7 +109,7 @@ object LocalImport {
     private fun saveEmbeddedArt(context: Context, art: ByteArray?, key: String): String {
         if (art == null || art.isEmpty()) return ""
         return runCatching {
-            val dir = File(context.cacheDir, "localart").apply { mkdirs() }
+            val dir = File(context.filesDir, "localart").apply { mkdirs() }
             // The key carries the track id hash AND the URI hash: a bare int id
             // can collide for two different files, silently replacing one
             // track's cached art with the other's.

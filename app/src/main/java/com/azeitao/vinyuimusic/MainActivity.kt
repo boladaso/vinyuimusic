@@ -115,6 +115,14 @@ class MainActivity : ComponentActivity() {
         // episodes — which have no YouTube/Soulseek alternative — never started.
         com.azeitao.vinyuimusic.di.SpotifyWebPlayer.attach(this)
 
+        // Capas locais: reextrai as que o Android apagou do cache antigo
+        // (roda em background; não bloqueia a abertura do app).
+        kotlin.concurrent.thread(name = "local-art-repair") {
+            runCatching {
+                com.azeitao.vinyuimusic.data.local.LocalArt.repairMissing(applicationContext)
+            }
+        }
+
         showCrashReportsIfAny()
     }
 

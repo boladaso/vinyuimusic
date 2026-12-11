@@ -568,11 +568,19 @@ private fun LocalSongRow(
     onDelete: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    // Sem arte embutida: busca a capa no iTunes (fallback) — os bytes ficam no
-    // cache de disco do Glide, então não gasta internet a cada rolagem.
-    val fallbackArt by produceState(initialValue = "", song.url) {
-        if (song.coverUri.isBlank()) {
-            value = com.azeitao.vinyuimusic.data.local.ItunesArt.artworkUrl(song.title, song.singer)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Capa local primeiro. Se o arquivo sumiu do disco, reextrai do áudio;
+    // sem arte embutida, cai no iTunes.
+    val localArt by produceState(initialValue = song.coverUri, song.url) {
+        value = withContext(Dispatchers.IO) {
+            com.azeitao.vinyuimusic.data.local.LocalArt.ensure(context, song.url, song.coverUri)
+        }
+    }
+    val fallbackArt by produceState(initialValue = "", localArt) {
+        if (localArt.isBlank()) {
+            value = withContext(Dispatchers.IO) {
+                com.azeitao.vinyuimusic.data.local.ItunesArt.artworkUrl(song.title, song.singer)
+            }
         }
     }
     com.azeitao.vinyuimusic.ui.components.SwipeToQueue(song) {
@@ -582,7 +590,7 @@ private fun LocalSongRow(
         ) {
             GlideImage(
                 modifier = Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)),
-                model = song.coverUri.ifBlank { fallbackArt },
+                model = localArt.ifBlank { fallbackArt },
                 failure = placeholder(R.drawable.placeholder),
                 loading = placeholder(R.drawable.placeholder),
                 contentScale = ContentScale.Crop,
