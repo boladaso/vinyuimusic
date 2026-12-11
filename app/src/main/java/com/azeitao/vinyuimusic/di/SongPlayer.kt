@@ -847,6 +847,16 @@ object SongPlayer {
             "preload",
             "janela: #$index de ${queue.size} · alvo=\"${current?.title?.take(40) ?: "?"}\"",
         )
+        // Quem entrou e saiu da janela (ex.: o usuário pulou várias faixas)
+        // tem o download automático cancelado — senão fica baixando faixa que
+        // ele já passou, gastando banda e espaço.
+        val alvos = HashSet<String>()
+        val alcance =
+            if (isLosslessQuality(ctx)) com.azeitao.vinyuimusic.data.preferences.getLosslessPrefetchAhead(ctx)
+            else com.azeitao.vinyuimusic.data.preferences.getPreloadAheadCount(ctx)
+        val inicio = if (isLosslessQuality(ctx)) index else index - 1
+        for (i in inicio..(index + alcance)) queue.getOrNull(i)?.let { alvos.add(it.url) }
+        Downloads.cancelOutsideWindow(alvos, ctx)
         if (isLosslessQuality(ctx)) {
             val ahead = com.azeitao.vinyuimusic.data.preferences.getLosslessPrefetchAhead(ctx)
             (0..ahead).forEach { off -> queue.getOrNull(index + off)?.let { prefetchAsFile(it, ctx) } }
@@ -894,7 +904,7 @@ object SongPlayer {
             // Pré-carregamento é automático: o usuário não pediu esse download,
             // então falha não ganha toast. Em vez disso, UMA nova tentativa
             // depois de um tempo (Soulseek erra muito: peer some no meio).
-            if (!ok && preloadRetried.add(song.url)) {
+            if (!ok && Downloads.isAutoDownload(song.url) && preloadRetried.add(song.url)) {
                 scope.launch {
                     kotlinx.coroutines.delay(45_000L)
                     PreloadDiag.log("preload", "lossless: tentando de novo → ${song.title.take(40)}")

@@ -177,6 +177,48 @@ object Downloads {
         onDownloadsChanged?.invoke()
     }
 
+    /**
+     * Downloads iniciados pelo pré-carregamento (silenciosos). Ficam marcados
+     * para poderem ser cancelados quando a faixa sai da janela — o usuário que
+     * pula várias faixas não deve deixar uma fila de downloads para trás.
+     */
+    private val autoDownloads = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    fun isAutoDownload(query: String): Boolean = query in autoDownloads
+
+    /**
+     * Cancela os downloads automáticos cuja faixa não está mais em [keep]
+     * (a janela do pré-carregamento andou). Downloads pedidos pelo usuário
+     * nunca são tocados. Apaga o arquivo parcial.
+     */
+    fun cancelOutsideWindow(keep: Set<String>, context: Context) {
+        val appContext = context.applicationContext
+        val it = autoDownloads.iterator()
+        var cancelled = 0
+        while (it.hasNext()) {
+            val query = it.next()
+            if (query in keep) continue
+            val song = downloadingSongs[query]
+            jobs.remove(query)?.cancel()
+            downloading.remove(query)
+            downloadProgress.remove(query)
+            downloadingSongs.remove(query)
+            // remove da lista ANTES de cancelar: o retry do preload vê que não
+            // é mais automático e não reinsere.
+            it.remove()
+            song?.let { s ->
+                runCatching {
+                    val dir = java.io.File(appContext.filesDir, "downloads")
+                    listOf("${s.id}.part", "${s.id}.dzpart", "${s.id}.flac").forEach { name ->
+                        java.io.File(dir, name).takeIf { it.exists() }?.delete()
+                    }
+                }
+            }
+            cancelled++
+        }
+        if (cancelled > 0) onDownloadsChanged?.invoke()
+    }
+
     // A whole playlist at once floods the sources with lookups and gets rate limited.
     private val downloadSlots = Semaphore(3)
 
@@ -209,6 +251,7 @@ object Downloads {
             com.azeitao.vinyuimusic.data.preferences.isDownloaded(appContext, song.id.toString()) ||
             !downloading.add(query)
         ) return
+        if (silent) autoDownloads.add(query)
         downloadingSongs[query] = song
         downloadProgress[query] = 0
         onDownloadsChanged?.invoke()
@@ -222,6 +265,7 @@ object Downloads {
             // onDownloadsChanged/onComplete never ran and the Downloads screen kept
             // a stale spinner for the track.
             withContext(kotlinx.coroutines.NonCancellable) {
+                autoDownloads.remove(query)
                 jobs.remove(query)
                 downloading.remove(query)
                 downloadProgress.remove(query)
