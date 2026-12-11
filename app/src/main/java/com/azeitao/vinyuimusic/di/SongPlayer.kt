@@ -1777,14 +1777,19 @@ object SongPlayer {
             val ctx = appCtx
             if (q != null && ctx != null) { playSong(q, ctx); return }
         }
+        // Evita race: se alguém pediu pause logo antes, não reabre o play.
+        if (!shouldPlay.getAndSet(true)) return
         player?.play()
         // The position watch exits while playback is stopped; a resume re-arms it.
         if (positionWatchJob?.isActive != true) startPositionWatch()
     }
 
+    private val shouldPlay = java.util.concurrent.atomic.AtomicBoolean(true)
+
     fun pause() {
         cancelCrossfade()
         if (webPlaybackActive()) { SpotifyWebPlayer.pause(); return }
+        shouldPlay.set(false)  // bloqueia play() automático até próxima ação do usuário
         player?.let {
             it.playWhenReady = false
             // Remember where we stopped so a relaunch can resume mid-track.
