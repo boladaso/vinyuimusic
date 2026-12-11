@@ -409,7 +409,8 @@ fun SumUpAlbumScreen(
                         // Always visible: pause when playing, resume when this
                         // album's track is paused, otherwise start from the top.
                         if (albumSongs.isNotEmpty()) {
-                            val playing = albumViewModel.currentSongPlayingState.value
+                            val playing = albumViewModel.currentSongPlayingState.value &&
+                                albumSongs.any { it.id == albumViewModel.currentSongId.value }
                             androidx.compose.foundation.layout.Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier

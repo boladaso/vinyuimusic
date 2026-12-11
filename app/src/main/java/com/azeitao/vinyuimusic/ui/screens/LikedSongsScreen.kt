@@ -263,7 +263,8 @@ fun LikedSongsScreen(navController: NavController) {
                             // Always visible: pause when playing, resume when this
                             // list's track is paused, otherwise start from the top.
                             if (songs.isNotEmpty()) {
-                                val playing = likedSongsViewModel.currentSongPlayingState.value
+                                val playing = likedSongsViewModel.currentSongPlayingState.value &&
+                                    songs.any { it.id == likedSongsViewModel.currentSongId.value }
                                 Box(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier

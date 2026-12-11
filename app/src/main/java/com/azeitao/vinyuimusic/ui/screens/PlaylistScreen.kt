@@ -327,7 +327,8 @@ fun PlaylistScreen(navController: NavController, playlistId: String, playlistNam
                             // Always visible: pause when playing, resume when this
                             // list's track is paused, otherwise start from the top.
                             if (songs.isNotEmpty()) {
-                                val playing = playlistViewModel.currentSongPlayingState.value
+                                val playing = playlistViewModel.currentSongPlayingState.value &&
+                                    songs.any { it.id == playlistViewModel.currentSongId.value }
                                 Box(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier
