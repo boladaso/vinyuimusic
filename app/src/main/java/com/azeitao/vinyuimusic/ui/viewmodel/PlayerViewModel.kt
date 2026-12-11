@@ -245,7 +245,15 @@ class PlayerViewModel @Inject constructor(private val currentSongState: CurrentS
     fun playSongAt(queueSongs: List<SongsModel>, index: Int, context: Context) {
         if (index !in queueSongs.indices) return
         val song = queueSongs[index]
-        if (song.id == currentSongId.value) return
+        // Tocar na faixa que JÁ é a atual: se estiver pausada (é o caso de
+        // reabrir o app, com a faixa restaurada pausada), dá play — antes era
+        // um "return" seco e tocar nela não fazia nada, nem baixava as próximas.
+        if (song.id == currentSongId.value) {
+            if (!com.azeitao.vinyuimusic.di.SongPlayer.isPlaying()) {
+                com.azeitao.vinyuimusic.di.SongPlayer.playSong(song.url, context)
+            }
+            return
+        }
         maybeExtendRadio(queueSongs, index)
         updateSongState(song.coverUri, song.title, song.singer, true, song.id, index, song.album)
         SongPlayer.playSong(song.url, context)
