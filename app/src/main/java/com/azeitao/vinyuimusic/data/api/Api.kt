@@ -61,7 +61,7 @@ class Api @Inject constructor(
 
         fun stableId(key: String): Int = key.hashCode() and 0x7fffffff
 
-        /** A Spotify track as a Spotui song (Wrapped plays songs with it too). */
+        /** A Spotify track as a VinyUi song (Wrapped plays songs with it too). */
         fun SpotifyTrack.toSongModel(): SongsModel {
             val singer = artists.joinToString(", ") { it.name }
             val cover = album?.images?.firstOrNull()?.url ?: ""

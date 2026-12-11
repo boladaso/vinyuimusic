@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -161,22 +162,22 @@ fun LocalFilesScreen(navController: NavController) {
     fun remove(song: com.azeitao.vinyuimusic.data.entity.SongsModel) {
         removeLocalTrack(context, song.url)
         songs = getLocalSongs(context)
-        toast("Removed from library")
+        toast(context.getString(R.string.loc_removed))
     }
     // Exclui o ARQUIVO do aparelho (diferente de "remover da biblioteca").
     fun deleteSong(song: com.azeitao.vinyuimusic.data.entity.SongsModel) {
         if (!com.azeitao.vinyuimusic.data.local.TagIO.hasFullStorageAccess(context)) {
-            toast("Libere o acesso a todos os arquivos para excluir músicas")
+            toast(context.getString(R.string.loc_access_needed_delete))
             return
         }
         val file = com.azeitao.vinyuimusic.data.local.TagIO.filePathFromUri(song.url)
         if (file == null || !file.delete()) {
-            toast("Não foi possível excluir o arquivo")
+            toast(context.getString(R.string.loc_delete_failed))
             return
         }
         removeLocalTrack(context, song.url)
         songs = getLocalSongs(context)
-        toast("Música excluída do aparelho")
+        toast(context.getString(R.string.loc_deleted))
     }
 
     Surface(
@@ -205,7 +206,7 @@ fun LocalFilesScreen(navController: NavController) {
                                 else navController.navigateUp()
                             },
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.loc_back),
                             tint = Color.White,
                         )
                     },
@@ -252,11 +253,13 @@ fun LocalFilesScreen(navController: NavController) {
                         item { SearchField(query) { query = it } }
                         item {
                             Row(Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("Songs", "Albums", "Artists").forEach { t -> TabPill(t, t == tab) { tab = t } }
+                                val tabIds = listOf("Songs", "Albums", "Artists")
+                                val tabLabels = listOf(stringResource(R.string.loc_songs), stringResource(R.string.loc_albums), stringResource(R.string.loc_artists))
+                                tabLabels.forEachIndexed { i, label -> TabPill(label, tabIds[i] == tab) { tab = tabIds[i] } }
                             }
                         }
                         if (shown.isEmpty()) item {
-                            Text("Nothing matches \"$query\"", color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(20.dp, 12.dp))
+                            Text(stringResource(R.string.loc_nothing_matches, query), color = Color.Gray, fontSize = 14.sp, modifier = Modifier.padding(20.dp, 12.dp))
                         }
                         when (tab) {
                             "Albums" -> albums.chunked(2).forEach { pair ->
@@ -288,7 +291,7 @@ fun LocalFilesScreen(navController: NavController) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showAccessPrompt = false },
             containerColor = Color(0xFF1A1A1A),
-            title = { Text("Liberar acesso aos arquivos?", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.loc_grant_title), color = Color.White, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Para gravar as tags nos seus arquivos (MP3, FLAC, M4A, Opus) e " +
@@ -306,11 +309,11 @@ fun LocalFilesScreen(navController: NavController) {
                     com.azeitao.vinyuimusic.data.local.TagIO.requestFullStorageAccess(context) {
                         context.startActivity(it)
                     }
-                }) { Text("Abrir configurações", color = AppPalette, fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.loc_open_settings), color = AppPalette, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { showAccessPrompt = false }) {
-                    Text("Depois", color = Color(0xFFB3B3B3))
+                    Text(stringResource(R.string.loc_later), color = Color(0xFFB3B3B3))
                 }
             },
         )
@@ -321,7 +324,7 @@ fun LocalFilesScreen(navController: NavController) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingDelete = null },
             containerColor = Color(0xFF1A1A1A),
-            title = { Text("Excluir música?", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.loc_delete_title), color = Color.White, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "\"${target.title}\" será apagada do aparelho. Essa ação não pode ser desfeita.",
@@ -333,11 +336,11 @@ fun LocalFilesScreen(navController: NavController) {
                 androidx.compose.material3.TextButton(onClick = {
                     pendingDelete = null
                     deleteSong(target)
-                }) { Text("Excluir", color = Color(0xFFE57373), fontWeight = FontWeight.Bold) }
+                }) { Text(stringResource(R.string.loc_delete), color = Color(0xFFE57373), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) {
-                    Text("Cancelar", color = Color(0xFFB3B3B3))
+                    Text(stringResource(R.string.loc_cancel), color = Color(0xFFB3B3B3))
                 }
             },
         )
@@ -397,7 +400,7 @@ private fun LocalHero(
                 contentDescription = null, tint = Color.White, modifier = Modifier.size(64.dp),
             )
         }
-        Text("Local files", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+        Text(stringResource(R.string.loc_title), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
         Text(summary, color = Color(0xFFB3B3B3), fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
             Box {
@@ -419,8 +422,8 @@ private fun LocalHero(
                     )
                 }
                 androidx.compose.material3.DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
-                    androidx.compose.material3.DropdownMenuItem(text = { Text("Add songs") }, onClick = { addMenu = false; onSongs() })
-                    androidx.compose.material3.DropdownMenuItem(text = { Text("Add a folder") }, onClick = { addMenu = false; onFolder() })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.loc_add_songs)) }, onClick = { addMenu = false; onSongs() })
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.loc_add_folder)) }, onClick = { addMenu = false; onFolder() })
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -450,7 +453,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
                     contentDescription = null, tint = Color.Gray, modifier = Modifier.size(18.dp),
                 )
                 Box(Modifier.padding(start = 10.dp).weight(1f)) {
-                    if (query.isEmpty()) Text("Search in local files", color = Color.Gray, fontSize = 14.sp)
+                    if (query.isEmpty()) Text(stringResource(R.string.loc_search), color = Color.Gray, fontSize = 14.sp)
                     field()
                 }
             }

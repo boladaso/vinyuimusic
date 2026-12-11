@@ -7,7 +7,7 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.azeitao.vinyuimusic.R
 
-class SpotuiAppWidgetProvider : AppWidgetProvider() {
+class VinyuWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
         context: Context,

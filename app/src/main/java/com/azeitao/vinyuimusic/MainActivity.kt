@@ -24,7 +24,7 @@ import com.azeitao.vinyuimusic.di.PreloadDiag
 import com.azeitao.vinyuimusic.data.preferences.isDiagEnabled
 import com.azeitao.vinyuimusic.ui.components.setupEdgeToEdge
 import com.azeitao.vinyuimusic.ui.notification.PlaybackService
-import com.azeitao.vinyuimusic.ui.theme.SpotuiTheme
+import com.azeitao.vinyuimusic.ui.theme.VinyuTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
-            SpotuiTheme {
+            VinyuTheme {
                 // A surface container using the 'background' color from the theme
                     App()
 

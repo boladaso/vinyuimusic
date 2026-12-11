@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.azeitao.vinyuimusic.data.entity.Lyrics
 import com.azeitao.vinyuimusic.R
@@ -294,7 +295,7 @@ fun LyricsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.lyr_close),
                         tint = Color.White,
                         modifier = Modifier.size(30.dp),
                     )
@@ -331,7 +332,7 @@ fun LyricsScreen(
                 }
             is LyricsViewModel.State.NotFound ->
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Couldn't find lyrics for this track", color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
+                    Text(stringResource(R.string.lyr_not_found), color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
                 }
             is LyricsViewModel.State.Loaded -> {
                 val lyrics = s.lyrics
@@ -442,15 +443,15 @@ fun InlineLyrics(
         ) {
         when (val s = state) {
             is LyricsViewModel.State.Loading ->
-                Text("Loading lyrics…", color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
+                Text(stringResource(R.string.lyr_loading), color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
             is LyricsViewModel.State.NotFound ->
-                Text("No lyrics found for this track", color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
+                Text(stringResource(R.string.lyr_none), color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
             is LyricsViewModel.State.Loaded -> {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Lyrics preview", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.lyr_preview), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.weight(1f))
                 }
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(12.dp))
@@ -499,7 +500,7 @@ fun InlineLyrics(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Show lyrics",
+                            text = stringResource(R.string.lyr_show),
                             color = Color.Black,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -518,7 +519,7 @@ private fun TranslateButton(
     loading: Boolean,
     onClick: () -> Unit,
 ) {
-    val text = if (active) "Ocultar tradução" else "Traduzir"
+    val text = if (active) stringResource(R.string.lyr_hide_translation) else stringResource(R.string.lyr_translate)
     IconButton(
         onClick = onClick,
         enabled = !loading,
@@ -588,7 +589,7 @@ private fun LyricsControlPanel(
                 painter = painterResource(
                     if (isPlaying) R.drawable.ic_playing else R.drawable.play_svgrepo_com
                 ),
-                contentDescription = if (isPlaying) "Pause" else "Play",
+                contentDescription = if (isPlaying) stringResource(R.string.lyr_pause) else stringResource(R.string.lyr_play),
                 tint = Color.Black,
                 modifier = Modifier.size(36.dp),
             )

@@ -51,7 +51,7 @@
 
         <!-- App Widget provider for home screen music player widget -->
         <receiver
-            android:name=".ui.widget.SpotuiAppWidgetProvider"
+            android:name=".ui.widget.VinyuWidgetProvider"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

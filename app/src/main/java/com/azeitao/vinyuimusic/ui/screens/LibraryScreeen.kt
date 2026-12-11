@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -119,7 +120,7 @@ fun LibraryScreen(navController: NavController) {
                 .padding(16.dp, 12.dp, 16.dp, 8.dp)
         ) {
             Text(
-                text = "Your Library",
+                text = stringResource(R.string.lib_title),
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 fontSize = 22.sp,
@@ -127,7 +128,7 @@ fun LibraryScreen(navController: NavController) {
             )
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Search library",
+                contentDescription = stringResource(R.string.lib_search),
                 tint = if (searchActive) Color(AppPalette.toArgb()) else Color.White,
                 modifier = Modifier
                     .padding(end = 14.dp)
@@ -155,14 +156,16 @@ fun LibraryScreen(navController: NavController) {
                 } else {
                     // Sem foto (ex.: schema do avatar): mostra a inicial, como no Home.
                     val initial = accountModel?.name?.trim()?.firstOrNull()?.uppercase() ?: "•"
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFE8622C)),
-                    ) {
-                        Text(initial, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    if (initial != "•") {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFE8622C)),
+                        ) {
+                            Text(initial, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Icon(Icons.Default.Person, contentDescription = stringResource(R.string.lib_account), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
-                } else {
-                    Icon(Icons.Default.Person, contentDescription = "Account", tint = Color.White, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -177,7 +180,7 @@ fun LibraryScreen(navController: NavController) {
             Spacer(modifier = Modifier.weight(1f))
             Icon(
                 painter = painterResource(if (gridView) R.drawable.ic_view_list else R.drawable.ic_view_grid),
-                contentDescription = if (gridView) "Show as list" else "Show as grid",
+                contentDescription = stringResource(if (gridView) R.string.lib_show_list else R.string.lib_show_grid),
                 tint = Color.White,
                 modifier = Modifier
                     .size(18.dp)
@@ -212,7 +215,7 @@ fun LibraryScreen(navController: NavController) {
                         .padding(8.dp, 10.dp),
                     decorationBox = { inner ->
                         Box {
-                            if (searchQuery.isEmpty()) Text("Filter your library…", color = Color(0xFF888888), fontSize = 15.sp)
+                            if (searchQuery.isEmpty()) Text(stringResource(R.string.lib_filter), color = Color(0xFF888888), fontSize = 15.sp)
                             inner()
                         }
                     },
@@ -220,7 +223,7 @@ fun LibraryScreen(navController: NavController) {
                 if (searchQuery.isNotEmpty()) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.lib_clear),
                         tint = Color(0xFF888888),
                         modifier = Modifier
                             .size(18.dp)
@@ -251,7 +254,7 @@ fun LibraryScreen(navController: NavController) {
                 if (gridView) LibraryGridScreen(PaddingValues(0.dp), filteredEntries, filteredArtists, navController)
                 else SumUpLibraryScreen(PaddingValues(0.dp), filteredEntries, filteredArtists, navController)
             }
-            else -> Box(modifier = Modifier.padding(20.dp, 100.dp)) { Snackbar(showMessage = "Couldn't load your library") }
+            else -> Box(modifier = Modifier.padding(20.dp, 100.dp)) { Snackbar(showMessage = stringResource(R.string.lib_load_error)) }
         }
     }
 }
@@ -276,7 +279,7 @@ fun SumUpLibraryScreen(
     navController: NavController
 ) {
     if (entries.isEmpty() && followedArtists.isEmpty()) {
-        Box(modifier = Modifier.padding(20.dp, 40.dp)) { Snackbar(showMessage = "Library is Empty") }
+        Box(modifier = Modifier.padding(20.dp, 40.dp)) { Snackbar(showMessage = stringResource(R.string.lib_empty)) }
         return
     }
     LazyColumn(
@@ -308,8 +311,8 @@ fun SumUpLibraryScreen(
                     Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Column(modifier = Modifier.padding(start = 12.dp)) {
-                    Text(text = "Listening history", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(text = "Your plays and stats", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(text = stringResource(R.string.lib_history), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.lib_history_sub), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -340,8 +343,8 @@ fun SumUpLibraryScreen(
                     )
                 }
                 Column(modifier = Modifier.padding(start = 12.dp)) {
-                    Text(text = "Local files", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(text = "Music imported from this device", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(text = stringResource(R.string.lib_local), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.lib_local_sub), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -369,7 +372,7 @@ fun SumUpLibraryScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_download),
-                            contentDescription = "Downloads",
+                            contentDescription = stringResource(R.string.lib_downloads),
                             tint = Color.Black,
                             modifier = Modifier.size(28.dp),
                         )
@@ -394,7 +397,7 @@ fun SumUpLibraryScreen(
         if (followedArtists.isNotEmpty()) {
             item {
                 Text(
-                    text = "Artists you follow",
+                    text = stringResource(R.string.lib_followed),
                     color = Color.White,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
@@ -422,7 +425,7 @@ fun SumUpLibraryScreen(
                     )
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(text = artist.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(text = "Artist", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text(text = stringResource(R.string.lib_artist), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -451,7 +454,7 @@ fun LibraryGridScreen(
     navController: NavController
 ) {
     if (entries.isEmpty() && followedArtists.isEmpty()) {
-        Box(modifier = Modifier.padding(20.dp, 40.dp)) { Snackbar(showMessage = "Library is Empty") }
+        Box(modifier = Modifier.padding(20.dp, 40.dp)) { Snackbar(showMessage = stringResource(R.string.lib_empty)) }
         return
     }
     LazyVerticalGrid(
@@ -483,8 +486,8 @@ fun LibraryGridScreen(
                     Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(text = "Listening history", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(text = "Your plays and stats", color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = stringResource(R.string.lib_history), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = stringResource(R.string.lib_history_sub), color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Local files (imported device audio) entry, as a tile.
@@ -511,7 +514,7 @@ fun LibraryGridScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(text = "Local files", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = stringResource(R.string.lib_local), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(text = "Music on device", color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -539,7 +542,7 @@ fun LibraryGridScreen(
         if (followedArtists.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = "Artists you follow",
+                    text = stringResource(R.string.lib_followed),
                     color = Color.White,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
@@ -565,7 +568,7 @@ fun LibraryGridScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(text = artist.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                    Text(text = "Artist", color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                    Text(text = stringResource(R.string.lib_artist), color = Color.Gray, fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
                 }
             }
         }

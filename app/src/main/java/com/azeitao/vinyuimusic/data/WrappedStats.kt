@@ -4,7 +4,7 @@ import com.metrolist.spotify.models.SpotifyArtist
 import com.metrolist.spotify.models.SpotifyTrack
 import com.azeitao.vinyuimusic.data.preferences.YearStats
 
-/** The numbers behind the Wrapped story: Spotify's top lists plus Spotui's own yearly counts. */
+/** The numbers behind the Wrapped story: Spotify's top lists plus VinyUi's own yearly counts. */
 data class WrappedStats(
     val name: String?,
     val year: Int,
@@ -24,7 +24,7 @@ data class WrappedStats(
     val listeningEra: String?,
     val soundStatus: SoundStatus?,
     val place: ListeningPlace?,
-    /** Spotui's own counts for the year (first song, minutes, plays); null when empty. */
+    /** VinyUi's own counts for the year (first song, minutes, plays); null when empty. */
     val local: YearStats?,
 ) {
     data class SoundStatus(val title: String, val text: String)
