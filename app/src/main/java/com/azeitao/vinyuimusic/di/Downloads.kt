@@ -201,6 +201,7 @@ object Downloads {
         song: com.azeitao.vinyuimusic.data.entity.SongsModel,
         context: Context,
         onComplete: (Boolean) -> Unit = {},
+        silent: Boolean = false,
     ) {
         val appContext = context.applicationContext
         val query = song.url
@@ -226,7 +227,7 @@ object Downloads {
                 downloadProgress.remove(query)
                 downloadingSongs.remove(query)
                 withContext(Dispatchers.Main) {
-                    if (!ok) {
+                    if (!ok && !silent) {
                         android.widget.Toast.makeText(
                             appContext,
                             "Download failed: ${lastDownloadError ?: "unknown reason"}",

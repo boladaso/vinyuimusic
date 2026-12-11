@@ -171,10 +171,10 @@ fun SongOptionsSheet(
                     downloaded = false
                 } else {
                     downloadingNow = true
-                    com.azeitao.vinyuimusic.di.Downloads.downloadSong(song, context) { ok ->
+                    com.azeitao.vinyuimusic.di.Downloads.downloadSong(song, context, onComplete = { ok ->
                         downloadingNow = false
                         downloaded = ok
-                    }
+                    })
                 }
             }
             if (downloaded) {

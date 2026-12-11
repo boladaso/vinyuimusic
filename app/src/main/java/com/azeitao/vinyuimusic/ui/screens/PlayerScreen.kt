@@ -787,10 +787,10 @@ fun PlayerInfo(
                             downloaded = false
                         } else if (!downloadingNow) {
                             downloadingNow = true
-                            Downloads.downloadSong(target, context) { ok ->
+                            Downloads.downloadSong(target, context, onComplete = { ok ->
                                 downloadingNow = false
                                 downloaded = ok
-                            }
+                            })
                         }
                     },
             )
@@ -1343,10 +1343,10 @@ fun PlayerOptionsSheet(
                         downloaded = false
                     } else {
                         downloadingNow = true
-                        com.azeitao.vinyuimusic.di.Downloads.downloadSong(song, context) { ok ->
+                        com.azeitao.vinyuimusic.di.Downloads.downloadSong(song, context, onComplete = { ok ->
                             downloadingNow = false
                             downloaded = ok
-                        }
+                        })
                     }
                 }
                 PlayerMenuRow(

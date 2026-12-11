@@ -155,6 +155,9 @@ class CurrentSongState @Inject constructor() {
         const val YEAR_PLAY_WINDOW_MS = 5L * 60 * 1000
     }
 
+    private var lastWindowIndex = Int.MIN_VALUE
+    private var lastWindowQueue: List<com.azeitao.vinyuimusic.data.entity.SongsModel>? = null
+
     fun updateSongState(coverUri: String, title: String, singer: String, playingState: Boolean, songId : Int, songIndex : Int, album : String) {
         _coverUri.value = coverUri
         _title.value = title
@@ -167,8 +170,15 @@ class CurrentSongState @Inject constructor() {
         // das próximas (trecho em não-lossless, arquivo inteiro em lossless).
         // Fica aqui (e não na tela do player) para funcionar também com o mini
         // player, a tela desligada ou a fila avançando sozinha.
-        runCatching { com.azeitao.vinyuimusic.MyApplication.instance }.getOrNull()?.let { app ->
-            SongPlayer.prefetchQueueWindow(_queue.value, songIndex, app)
+        // Só quando a FAIXA ou a FILA mudam — o updateSongState também é chamado
+        // a cada tick de posição (300ms), e refazer a janela inteira nisso era
+        // spam de log e leituras repetidas das prefs.
+        if (songIndex != lastWindowIndex || _queue.value !== lastWindowQueue) {
+            lastWindowIndex = songIndex
+            lastWindowQueue = _queue.value
+            runCatching { com.azeitao.vinyuimusic.MyApplication.instance }.getOrNull()?.let { app ->
+                SongPlayer.prefetchQueueWindow(_queue.value, songIndex, app)
+            }
         }
         // Feed the system media notification (MediaSession) with the current track.
         SongPlayer.setNowPlayingMeta(title, singer, coverUri)

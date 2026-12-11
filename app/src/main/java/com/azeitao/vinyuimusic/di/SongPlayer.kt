@@ -886,13 +886,25 @@ object SongPlayer {
         }
         if (Downloads.isDownloading(song.url)) return
         PreloadDiag.log("preload", "lossless: baixando inteira → ${song.title.take(40)}")
-        Downloads.downloadSong(song, appContext) { ok ->
+        Downloads.downloadSong(song, appContext, onComplete = { ok ->
             PreloadDiag.log(
                 "preload",
                 if (ok) "lossless: pronta → ${song.title.take(40)}" else "lossless: falhou → ${song.title.take(40)}",
             )
-        }
+            // Pré-carregamento é automático: o usuário não pediu esse download,
+            // então falha não ganha toast. Em vez disso, UMA nova tentativa
+            // depois de um tempo (Soulseek erra muito: peer some no meio).
+            if (!ok && preloadRetried.add(song.url)) {
+                scope.launch {
+                    kotlinx.coroutines.delay(45_000L)
+                    PreloadDiag.log("preload", "lossless: tentando de novo → ${song.title.take(40)}")
+                    prefetchAsFile(song, context)
+                }
+            }
+        }, silent = true)
     }
+
+    private val preloadRetried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     // forPlayback=true only for the track actually being played — so background
     // prefetch of upcoming tracks doesn't clobber the current source badge (a
