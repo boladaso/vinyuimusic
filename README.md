@@ -13,6 +13,7 @@
 | **Repositório** | `vinyuimusic` |
 | **Android** | 8.0+ (minSdk 26) |
 | **Stack** | Kotlin · Jetpack Compose · Hilt · Media3/ExoPlayer · Coroutines |
+| **Site** | [boladaso.github.io/vinyuimusic](https://boladaso.github.io/vinyuimusic/) |
 
 </div>
 
