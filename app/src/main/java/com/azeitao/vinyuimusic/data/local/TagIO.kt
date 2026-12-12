@@ -515,7 +515,7 @@ object TagIO {
 
     private fun vorbisComment(meta: TagMeta): ByteArray {
         val out = ByteArrayOutputStream()
-        val vendor = "Spotui".toByteArray(Charsets.UTF_8)
+        val vendor = "VinyUi".toByteArray(Charsets.UTF_8)
         out.write(le32(vendor.size)); out.write(vendor)
         val fields = ArrayList<ByteArray>()
         fun add(k: String, v: String) { if (v.isNotBlank()) fields.add("$k=$v".toByteArray(Charsets.UTF_8)) }
@@ -1041,7 +1041,7 @@ object TagIO {
     /** Pacote de comentário: OpusTags (sem framing bit) ou "vorbis" (com). */
     private fun commentPacket(magic: String, hasFramingBit: Boolean, meta: TagMeta, img: Img?): ByteArray {
         val body = ByteArrayOutputStream()
-        val vendor = "Spotui".toByteArray(Charsets.UTF_8)
+        val vendor = "VinyUi".toByteArray(Charsets.UTF_8)
         body.write(le32(vendor.size)); body.write(vendor)
         val fields = ArrayList<ByteArray>()
         fun add(k: String, v: String) { if (v.isNotBlank()) fields.add("$k=$v".toByteArray(Charsets.UTF_8)) }

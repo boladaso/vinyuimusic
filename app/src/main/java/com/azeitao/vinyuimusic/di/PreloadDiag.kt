@@ -39,7 +39,7 @@ object PreloadDiag {
     fun dump(): String = synchronized(lock) {
         if (buf.isEmpty()) return "(vazio — nenhum evento registrado ainda)"
         buildString {
-            appendLine("=== Spotui preload diag ===")
+            appendLine("=== VinyUi preload diag ===")
             appendLine("eventos: ${buf.size}/$MAX")
             appendLine("---")
             buf.forEach { appendLine(it) }

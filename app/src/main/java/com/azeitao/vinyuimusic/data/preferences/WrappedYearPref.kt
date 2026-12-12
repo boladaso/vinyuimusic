@@ -6,9 +6,9 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /**
- * This year's listening in Spotui, for Wrapped: first song, minutes listened and
+ * This year's listening in VinyUi, for Wrapped: first song, minutes listened and
  * plays per song (with the month played most) and per artist. Spotify's API has
- * none of these, so Spotui counts them itself from the first launch with Wrapped.
+ * none of these, so VinyUi counts them itself from the first launch with Wrapped.
  */
 data class YearSong(
     val title: String,
@@ -56,7 +56,7 @@ private fun store(context: Context, year: Int, o: JSONObject) {
 }
 
 /**
- * Whether Spotui counted all of [year]: tracking began before it started. The year
+ * Whether VinyUi counted all of [year]: tracking began before it started. The year
  * tracking began only covers part of it (2026 from December), so Wrapped leaves
  * its minutes, first song and play counts out instead of showing partial numbers.
  */
@@ -94,7 +94,7 @@ fun recordYearPlay(context: Context, title: String, artist: String, image: Strin
     }
 }
 
-/** Add listening time (called every few seconds while Spotui plays audio). */
+/** Add listening time (called every few seconds while VinyUi plays audio). */
 fun addYearListenedMs(context: Context, ms: Long) {
     val year = yearOf(System.currentTimeMillis())
     synchronized(lock) {

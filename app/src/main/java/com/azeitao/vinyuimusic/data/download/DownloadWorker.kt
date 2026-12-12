@@ -121,7 +121,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : Worker(contex
 /** Funções auxiliares para enfileirar downloads via WorkManager. */
 object DownloadManager {
 
-    private const val WORK_PREFIX = "spotui_download_"
+    private const val WORK_PREFIX = "vinyui_download_"
 
     /**
      * Enfileira um download de música via WorkManager.

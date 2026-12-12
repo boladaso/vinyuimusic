@@ -6,6 +6,8 @@
 
 *A personal Spotify client and local-music player for Android — with a tag editor that writes real metadata into your files.*
 
+🇧🇷 **Português** · 🇺🇸 [English summary](#english-summary)
+
 | | |
 |---|---|
 | **Versão** | 1.0 (versionCode 1) |
@@ -80,6 +82,11 @@
 - **Registro de preload** copiável em tempo real (*Configurações › Diagnóstico*) — cada decisão do pré-carregamento fica registrada
 - Crash reports automáticos em `getExternalFilesDir/crash-reports/`
 
+### Atualizações
+- **Atualizador interno**: ao abrir, o app consulta o [`version.json`](https://boladaso.github.io/vinyuimusic/version.json) do site; se houver versão nova, oferece baixar e instalar
+- O APK é conferido pelo **SHA256** antes de abrir o instalador do Android
+- Publicar um release: `scripts/publish-release.sh` no repositório do site (copia o APK, atualiza o JSON e faz o push)
+
 ---
 
 ## 🏗 Arquitetura
@@ -114,7 +121,8 @@ Antes de mexer, três pontos que ajudam:
 
 ```bash
 # Requisitos: JDK 17 + Android SDK (compileSdk 35)
-./gradlew assembleDebug        # APK em app/build/outputs/apk/debug/
+./gradlew assembleDebug          # APK em app/build/outputs/apk/debug/
+./gradlew assembleRelease        # R8 ligado; assinado com a debug key se não houver keystore.properties
 ```
 
 ## 🚀 Primeiro uso
@@ -153,5 +161,6 @@ Projeto para fins educacionais. Spotify é marca registrada da Spotify AB.
 - **Preload**: configurable cache slices for upcoming tracks, and — in lossless mode — full-file downloads so switching is instant
 - Streaming from Spotify Web, YouTube fallback, Soulseek (lossless FLAC) or Deezer
 - Downloads with export to `Music/Spotui`, FileProvider sharing, copyable preload diagnostics and automatic crash reports
+- **In-app updater**: checks the site's `version.json`, downloads the new APK, verifies its SHA256 and opens the Android installer
 
 **Build**: JDK 17 + Android SDK → `./gradlew assembleDebug` (minSdk 26, Compose BOM 2024.10.00, Hilt, Media3/ExoPlayer)
