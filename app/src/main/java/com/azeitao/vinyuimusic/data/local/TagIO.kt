@@ -868,7 +868,9 @@ object TagIO {
                 "covr" -> hasImg = true
             }
         }
-        if (meta.title.isNotBlank() && nam != meta.title) return "título não conferiu"
+        if (meta.title.isNotBlank() && nam != meta.title) return "título não conferiu (esperado='${
+            meta.title.take(40)
+        }', lido='${nam?.take(40)}')"
         if (meta.artist.isNotBlank() && art != meta.artist) return "artista não conferiu"
         if (meta.album.isNotBlank() && alb != meta.album) return "álbum não conferiu"
         if (meta.year.isNotBlank() && day != meta.year) return "ano não conferiu"

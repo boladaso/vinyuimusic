@@ -260,6 +260,7 @@ object SongPlayer {
 
     fun playSong(song: String, context: Context) {
         Log.d(TAG, "playSong chamado — url='$song' episode=${song.startsWith("episode:")}")
+        PreloadDiag.log("play", "req=${song.take(90)}")
         val appContext = context.applicationContext
         appCtx = appContext
         currentRequest = song
@@ -342,7 +343,10 @@ object SongPlayer {
                     return@launch
                 }
                 // A newer tap superseded this one while we were resolving — drop it.
-                if (currentRequest != song) return@launch
+                if (currentRequest != song) {
+                    PreloadDiag.log("play", "DROP ${song.take(70)} (atual ${currentRequest?.take(70)})")
+                    return@launch
+                }
                 startStream(song, streamUrl, appContext)
             } catch (e: Exception) {
                 Log.e(TAG, "playSong failed for query: $song", e)
@@ -365,6 +369,7 @@ object SongPlayer {
             }
             restoreQuery = null
             player!!.playWhenReady = true
+            PreloadDiag.log("play", "start url=${streamUrl.take(80)} mime=${mimeType ?: "-"}")
         }
         startPositionWatch()
         startAudioWatchdog(song, streamUrl, appContext)

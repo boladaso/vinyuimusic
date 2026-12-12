@@ -200,6 +200,7 @@ object Downloads {
             if (query in keep) continue
             val song = downloadingSongs[query]
             jobs.remove(query)?.cancel()
+            PreloadDiag.log("dl", "cancel fora da janela: ${song?.title?.take(40) ?: query.take(40)}")
             downloading.remove(query)
             downloadProgress.remove(query)
             downloadingSongs.remove(query)
