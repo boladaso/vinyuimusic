@@ -107,6 +107,8 @@ fun App() {
         if (navBackStackEntry?.destination?.route == Routes.Home.route && winterOverlayEnabled) {
             WinterOverlay()
         }
+        // Aviso de nova versão publicada no site (só aparece se houver uma).
+        com.azeitao.vinyuimusic.ui.components.UpdateDialog()
     }
 }
 
