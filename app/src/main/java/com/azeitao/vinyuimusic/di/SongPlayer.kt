@@ -1683,6 +1683,7 @@ object SongPlayer {
         // Play/pause from the notification, headset or car goes straight to the player;
         // mirror it so the in-app button doesn't keep showing the old state.
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            PreloadDiag.log("player", "playWhenReady=$playWhenReady reason=$reason")
             if (!isCrossfading) boundState?.updatePlayingState(playWhenReady)
         }
 
@@ -1951,10 +1952,12 @@ object SongPlayer {
                         // ExoPlayer não sai daí sozinho e fica mudo com a UI
                         // mostrando "tocando". Rearma o prepare algumas vezes.
                         p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 &&
-                            p.playWhenReady && recoveries < 3 -> {
+                            (p.playWhenReady || boundState?.playingState?.value == true) &&
+                            recoveries < 3 -> {
                             recoveries++
-                            PreloadDiag.log("player", "IDLE preso -> prepare() #$recoveries")
+                            PreloadDiag.log("player", "IDLE preso (pw=${p.playWhenReady}) -> prepare+play #$recoveries")
                             runCatching { p.prepare() }
+                            runCatching { p.play() }
                             true
                         }
                         p.playbackState == Player.STATE_IDLE -> false
