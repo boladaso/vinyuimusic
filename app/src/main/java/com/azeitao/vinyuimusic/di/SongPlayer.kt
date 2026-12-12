@@ -1689,7 +1689,8 @@ object SongPlayer {
         override fun onPlaybackStateChanged(playbackState: Int) {
             PreloadDiag.log(
                 "player",
-                "state=$playbackState pos=${player?.currentPosition} dur=${player?.duration} items=${player?.mediaItemCount}",
+                "state=$playbackState pw=${player?.playWhenReady} playing=${player?.isPlaying} " +
+                    "pos=${player?.currentPosition} dur=${player?.duration} items=${player?.mediaItemCount}",
             )
             // Mid-crossfade the outgoing player may end first; the blend advances itself.
             // An emptied playlist also reports ENDED (playSong clears it on every tap);
@@ -1933,6 +1934,7 @@ object SongPlayer {
         positionWatchJob?.cancel()
         positionWatchJob = scope.launch {
             var stoppedTicks = 0
+            var recoveries = 0
             while (isActive) {
                 kotlinx.coroutines.delay(250)
                 val ctx = appCtx ?: continue
@@ -1945,6 +1947,16 @@ object SongPlayer {
                     val p = player
                     when {
                         p == null -> false
+                        // Preso em IDLE com faixa carregada e playWhenReady: o
+                        // ExoPlayer não sai daí sozinho e fica mudo com a UI
+                        // mostrando "tocando". Rearma o prepare algumas vezes.
+                        p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 &&
+                            p.playWhenReady && recoveries < 3 -> {
+                            recoveries++
+                            PreloadDiag.log("player", "IDLE preso -> prepare() #$recoveries")
+                            runCatching { p.prepare() }
+                            true
+                        }
                         p.playbackState == Player.STATE_IDLE -> false
                         // ENDED with only the finished track queued: nothing follows.
                         p.playbackState == Player.STATE_ENDED && p.mediaItemCount <= 1 -> false
