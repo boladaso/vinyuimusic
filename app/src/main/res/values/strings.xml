@@ -142,4 +142,5 @@
     <string name="loc_add_songs">Adicionar músicas</string>
     <string name="loc_add_folder">Adicionar pasta</string>
     <string name="loc_search">Buscar nos arquivos locais</string>
+    <string name="player_remove_library">Remover da biblioteca</string>
 </resources>

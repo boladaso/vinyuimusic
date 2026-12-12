@@ -151,4 +151,5 @@
     <string name="loc_add_songs">Añadir canciones</string>
     <string name="loc_add_folder">Añadir carpeta</string>
     <string name="loc_search">Buscar en archivos locales</string>
+    <string name="player_remove_library">Quitar de la biblioteca</string>
 </resources>

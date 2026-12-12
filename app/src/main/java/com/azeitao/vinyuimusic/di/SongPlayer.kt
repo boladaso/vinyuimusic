@@ -384,6 +384,10 @@ object SongPlayer {
      * the stream and retry with the OTHER engine (YouTube↔Soulseek).
      */
     private fun startAudioWatchdog(song: String, streamUrl: String, appContext: Context) {
+        // Arquivo local não tem resolução de fonte nem troca de engine: o
+        // watchdog só poderia matar a reprodução quando a posição do player
+        // vem estranha (ex.: Ogg com granule inválida).
+        if (song.startsWith("content://") || song.startsWith("file://")) return
         scope.launch {
             delay(10_000L)
             if (currentRequest != song) return@launch
@@ -1825,7 +1829,10 @@ object SongPlayer {
 
     fun getDuration(): Long {
         if (webPlaybackActive()) return SpotifyWebPlayer.durationMs
-        return player?.duration ?: 0L
+        val d = player?.duration ?: return 0L
+        // Arquivo Ogg com granule inválida pode reportar séculos de duração:
+        // acima de 24h é lixo, e mostrar isso quebra a barra de progresso.
+        return if (d in 1L..86_400_000L) d else 0L
     }
 
     fun getCurrentPosition(): Long {

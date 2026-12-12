@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -24,11 +25,13 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.azeitao.vinyuimusic.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
@@ -93,6 +97,39 @@ fun SongOptionsSheet(
 
     // Spotify-style "Saved in" sheet (Liked Songs + playlists, add/remove/create).
     var showSavedIn by remember { mutableStateOf(false) }
+    // Arquivo local: excluir do aparelho direto do player, com confirmação.
+    var confirmDelete by remember { mutableStateOf(false) }
+    val isLocalSong = song.url.startsWith("content://")
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.loc_delete_title)) },
+            text = { Text(song.title) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    val app = context.applicationContext
+                    if (!com.azeitao.vinyuimusic.data.local.TagIO.hasFullStorageAccess(app)) {
+                        android.widget.Toast.makeText(app, app.getString(R.string.loc_access_needed_delete), android.widget.Toast.LENGTH_SHORT).show()
+                    } else {
+                        val file = com.azeitao.vinyuimusic.data.local.TagIO.filePathFromUri(song.url)
+                        if (file != null && file.delete()) {
+                            com.azeitao.vinyuimusic.data.preferences.removeLocalTrack(app, song.url)
+                            com.azeitao.vinyuimusic.di.SongPlayer.pause()
+                            android.widget.Toast.makeText(app, app.getString(R.string.loc_deleted), android.widget.Toast.LENGTH_SHORT).show()
+                            onDismiss()
+                        } else {
+                            android.widget.Toast.makeText(app, app.getString(R.string.loc_delete_failed), android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }) { Text(stringResource(R.string.loc_delete), color = Color(0xFFE57373)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.loc_cancel)) }
+            },
+        )
+    }
     if (showSavedIn) {
         SavedInSheet(
             song = song,
@@ -196,6 +233,17 @@ fun SongOptionsSheet(
                             ).show()
                         }
                     }
+                }
+            }
+            if (isLocalSong) {
+                SongMenuRow(
+                    icon = Icons.Default.Delete,
+                    label = stringResource(R.string.loc_delete),
+                    iconTint = Color(0xFFE57373),
+                ) { confirmDelete = true }
+                SongMenuRow(icon = Icons.Default.Delete, label = stringResource(R.string.player_remove_library)) {
+                    com.azeitao.vinyuimusic.data.preferences.removeLocalTrack(context, song.url)
+                    onDismiss()
                 }
             }
             val artist = song.singer.substringBefore(",").trim()
