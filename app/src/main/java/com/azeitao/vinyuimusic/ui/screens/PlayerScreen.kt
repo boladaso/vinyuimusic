@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -53,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Slider
@@ -84,6 +86,7 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
@@ -1317,6 +1320,7 @@ fun PlayerOptionsSheet(
                 val isLocalFile = currentSong?.let {
                     it.url.startsWith("content://") || it.url.startsWith("file://")
                 } ?: false
+                var confirmDelete by remember { mutableStateOf(false) }
                 if (isLocalFile) {
                     PlayerMenuRow(
                         icon = Icons.Default.Edit,
@@ -1326,8 +1330,39 @@ fun PlayerOptionsSheet(
                         onDismiss()
                         onEditInfo(song)
                     }
+                    PlayerMenuRow(
+                        icon = Icons.Default.Delete,
+                        iconTint = Color(0xFFE57373),
+                        label = "Excluir do aparelho",
+                    ) { confirmDelete = true }
                 }
-                PlayerMenuRow(
+                if (confirmDelete) {
+                    AlertDialog(
+                        onDismissRequest = { confirmDelete = false },
+                        title = { Text(stringResource(R.string.loc_delete_title)) },
+                        text = { Text(title) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirmDelete = false
+                                val song = currentSong ?: return@TextButton
+                                val file = com.azeitao.vinyuimusic.data.local.TagIO.filePathFromUri(song.url)
+                                if (file != null && file.delete()) {
+                                    com.azeitao.vinyuimusic.data.preferences.removeLocalTrack(context, song.url)
+                                    com.azeitao.vinyuimusic.di.SongPlayer.pause()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.loc_deleted), android.widget.Toast.LENGTH_SHORT).show()
+                                    onDismiss()
+                                } else {
+                                    android.widget.Toast.makeText(context, context.getString(R.string.loc_delete_failed), android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }) { Text(stringResource(R.string.loc_delete), color = Color(0xFFE57373)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.loc_cancel)) }
+                        },
+                    )
+                }
+                // Arquivo local já está no aparelho: não faz sentido oferecer download.
+                if (!isLocalFile) PlayerMenuRow(
                     icon = if (downloaded) Icons.Default.CheckCircle else ImageVector.vectorResource(R.drawable.ic_download),
                     iconTint = if (downloaded) Color(AppPalette.toArgb()) else Color.White,
                     label = when {
