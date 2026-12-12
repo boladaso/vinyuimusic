@@ -3,6 +3,7 @@ package com.azeitao.vinyuimusic.ui.screens
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -122,9 +123,33 @@ fun DeezerLoginScreen(navController: NavController, next: String = "") {
                     settings.loadWithOverviewMode = true
                     settings.useWideViewPort = true
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                    // O OAuth (Facebook/Google) abre janelas e usa redirecionamentos;
+                    // sem isso a WebView fica em branco no meio do login.
+                    settings.setSupportMultipleWindows(false)
+                    settings.javaScriptCanOpenWindowsAutomatically = true
+                    // O UA de WebView ("; wv"/"Version/4.0") é recusado por vários
+                    // fluxos de autenticação: passa a se apresentar como Chrome.
+                    settings.userAgentString = settings.userAgentString
+                        .replace("; wv", "")
+                        .replace("Version/4.0 ", "")
+                    webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
                         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {}
-                        override fun onPageFinished(view: WebView?, url: String?) {}
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            if (captured.get()) return
+                            val host = url?.let { android.net.Uri.parse(it).host }.orEmpty()
+                            if (host.isNotBlank()) statusMessage = "Aguardando login… ($host)"
+                        }
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: android.webkit.WebResourceRequest?,
+                        ): Boolean {
+                            val url = request?.url ?: return false
+                            // http(s) fica na própria WebView (mesma sessão/cookies);
+                            // esquemas externos (intent://, deezer://) não têm app.
+                            return url.scheme != "http" && url.scheme != "https"
+                        }
                     }
                     loadUrl(DEEZER_LOGIN_URL)
                 }
