@@ -773,7 +773,10 @@ fun PlayerInfo(
             mutableStateOf(song != null && Downloads.isDownloading(song.url))
         }
         // Download direto + like, lado a lado à direita.
+        // Música local já está no aparelho: não oferecer download.
+        val isLocalTrack = song?.url?.let { it.startsWith("content://") || it.startsWith("file://") } == true
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!isLocalTrack) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_download),
                 contentDescription = if (downloaded) "Remover download" else "Baixar",
@@ -798,6 +801,7 @@ fun PlayerInfo(
                     },
             )
             Spacer(modifier = Modifier.width(16.dp))
+            }
             Icon(
                 modifier = Modifier
                     .size(26.dp)
