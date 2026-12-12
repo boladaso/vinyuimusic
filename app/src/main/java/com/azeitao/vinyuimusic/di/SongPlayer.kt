@@ -1687,6 +1687,10 @@ object SongPlayer {
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            PreloadDiag.log(
+                "player",
+                "state=$playbackState pos=${player?.currentPosition} dur=${player?.duration} items=${player?.mediaItemCount}",
+            )
             // Mid-crossfade the outgoing player may end first; the blend advances itself.
             // An emptied playlist also reports ENDED (playSong clears it on every tap);
             // treating that as a finished song skipped the track the user just picked.
@@ -1696,6 +1700,7 @@ object SongPlayer {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            PreloadDiag.log("player", "ERRO ${error.errorCodeName}: ${error.message?.take(90)}")
             // A queued-ahead track can fail after the player moved onto it.
             val song = player?.currentMediaItem?.mediaId?.takeIf { it.isNotBlank() }
                 ?: currentRequest.takeIf { it.isNotBlank() } ?: return

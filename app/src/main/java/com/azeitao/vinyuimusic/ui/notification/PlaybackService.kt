@@ -228,6 +228,7 @@ class PlaybackService : MediaLibraryService() {
      * stop instead of wrapping around, which replayed the same song on a single.
      */
     private fun onTrackEnded() {
+        com.azeitao.vinyuimusic.di.PreloadDiag.log("player", "onTrackEnded -> avança")
         if (currentSongState.repeat.value) {
             SongPlayer.seekTo(0)
             SongPlayer.play()
