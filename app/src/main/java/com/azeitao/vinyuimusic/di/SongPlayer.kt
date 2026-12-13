@@ -1689,6 +1689,10 @@ object SongPlayer {
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             PreloadDiag.log("player", "playWhenReady=$playWhenReady reason=$reason")
+            // Pausa vinda de fora (notificação, fone, sessão) é do usuário: o
+            // socorro automático não pode religar por cima. Transições de faixa
+            // (ENDED/IDLE) continuam recuperáveis.
+            if (!playWhenReady && player?.playbackState == Player.STATE_READY) userPaused = true
             if (!isCrossfading) boundState?.updatePlayingState(playWhenReady)
         }
 
