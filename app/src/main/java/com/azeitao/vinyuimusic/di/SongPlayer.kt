@@ -1978,6 +1978,9 @@ object SongPlayer {
                 // moves on to a preloaded item; play() re-arms the watch on resume.
                 val keepWatching = withContext(Dispatchers.Main) {
                     val p = player
+                    // Mantém o carimbo fresco enquanto há áudio: tocar por minutos
+                    // sem pausar não gera novo onIsPlayingChanged.
+                    if (p?.isPlaying == true) lastAudibleAt = System.currentTimeMillis()
                     when {
                         p == null -> false
                         // Preso em IDLE com faixa carregada e playWhenReady: o
