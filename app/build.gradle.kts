@@ -117,12 +117,12 @@ dependencies {
     implementation("androidx.palette:palette-ktx:1.0.0")
 
     //exoplayer
-    implementation("androidx.media3:media3-exoplayer:1.11.1")
-    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
+    implementation("androidx.media3:media3-exoplayer:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
     // PlayerView for the Spotify Canvas looping video on the now-playing screen.
-    implementation("androidx.media3:media3-ui:1.11.1")
+    implementation("androidx.media3:media3-ui:1.6.1")
     // media session + system media notification (lock screen / notification center)
-    implementation("androidx.media3:media3-session:1.11.1")
+    implementation("androidx.media3:media3-session:1.6.1")
 
     //Storage Access Framework folder enumeration (local music import)
     implementation("androidx.documentfile:documentfile:1.0.1")
