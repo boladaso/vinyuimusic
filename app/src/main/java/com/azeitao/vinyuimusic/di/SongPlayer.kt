@@ -368,6 +368,7 @@ object SongPlayer {
                 player!!.seekTo(restorePositionMs)
             }
             restoreQuery = null
+            userPaused = false
             player!!.playWhenReady = true
             PreloadDiag.log("play", "start url=${streamUrl.take(80)} mime=${mimeType ?: "-"}")
         }
@@ -1814,6 +1815,7 @@ object SongPlayer {
     }
 
     fun play() {
+        userPaused = false
         if (webPlaybackActive()) { SpotifyWebPlayer.resume(); return }
         // Fresh launch: nothing loaded yet — resume the restored session track.
         if ((player?.mediaItemCount ?: 0) == 0) {
@@ -1831,6 +1833,7 @@ object SongPlayer {
     private val shouldPlay = java.util.concurrent.atomic.AtomicBoolean(true)
 
     fun pause() {
+        userPaused = true
         cancelCrossfade()
         if (webPlaybackActive()) { SpotifyWebPlayer.pause(); return }
         shouldPlay.set(false)  // bloqueia play() automático até próxima ação do usuário
@@ -1910,6 +1913,8 @@ object SongPlayer {
     @Volatile private var crossfadeJob: kotlinx.coroutines.Job? = null
     /** Último instante em que houve áudio real (ms), para detectar mudez logo após a troca. */
     @Volatile private var lastAudibleAt: Long = 0L
+    /** true só quando a pausa foi pedida pelo usuário (não por transição/erro). */
+    @Volatile private var userPaused = false
     @Volatile private var positionWatchJob: kotlinx.coroutines.Job? = null
     @Volatile private var pendingNextSong: com.azeitao.vinyuimusic.data.entity.SongsModel? = null
     @Volatile private var pendingNextSongIdx: Int = 0
@@ -1987,8 +1992,7 @@ object SongPlayer {
                         // ExoPlayer não sai daí sozinho e fica mudo com a UI
                         // mostrando "tocando". Rearma o prepare algumas vezes.
                         p.playbackState == Player.STATE_IDLE && p.mediaItemCount > 0 &&
-                            (p.playWhenReady || boundState?.playingState?.value == true) &&
-                            recoveries < 3 -> {
+                            !userPaused && recoveries < 3 -> {
                             recoveries++
                             PreloadDiag.log("player", "IDLE preso (pw=${p.playWhenReady}) -> prepare+play #$recoveries")
                             runCatching { p.prepare() }
@@ -1998,7 +2002,12 @@ object SongPlayer {
                         p.playbackState == Player.STATE_IDLE -> false
                         // ENDED with only the finished track queued: nothing follows.
                         p.playbackState == Player.STATE_ENDED && p.mediaItemCount <= 1 -> false
-                        p.playbackState == Player.STATE_READY && !p.playWhenReady -> false
+                        p.playbackState == Player.STATE_READY && !p.playWhenReady && !userPaused -> {
+                            recoveries++
+                            PreloadDiag.log("player", "READY pausado sem pedido do usuário -> play #$recoveries")
+                            runCatching { p.play() }
+                            true
+                        }
                         else -> true
                     }
                 }
