@@ -1699,6 +1699,26 @@ object SongPlayer {
             if (playbackState == Player.STATE_ENDED && !isCrossfading &&
                 (player?.mediaItemCount ?: 0) > 0
             ) onTrackEnded?.invoke()
+            // Depois do fim de uma faixa o player às vezes fica em IDLE mudo com a
+            // tela mostrando "tocando". Rearma e, se não sair, avança a fila.
+            if (playbackState == Player.STATE_IDLE && !isCrossfading &&
+                (player?.mediaItemCount ?: 0) > 0 &&
+                boundState?.playingState?.value == true
+            ) {
+                scope.launch {
+                    kotlinx.coroutines.delay(600)
+                    val p = player ?: return@launch
+                    if (p.playbackState != Player.STATE_IDLE || boundState?.playingState?.value != true) return@launch
+                    PreloadDiag.log("player", "IDLE persistente -> prepare+play")
+                    runCatching { p.prepare() }
+                    runCatching { p.play() }
+                    kotlinx.coroutines.delay(1500)
+                    if (player?.playbackState == Player.STATE_IDLE && boundState?.playingState?.value == true) {
+                        PreloadDiag.log("player", "ainda IDLE -> avança fila")
+                        onTrackEnded?.invoke()
+                    }
+                }
+            }
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -1924,6 +1944,8 @@ object SongPlayer {
             runCatching { stale?.release() }
                 .onFailure { Log.w(TAG, "secondary player release failed", it) }
             player?.volume = 1f
+            // Abandonar o crossfade não pode silenciar a faixa atual.
+            if (boundState?.playingState?.value == true) player?.play()
         }
     }
 
