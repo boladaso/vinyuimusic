@@ -1682,6 +1682,10 @@ object SongPlayer {
 
         // Play/pause from the notification, headset or car goes straight to the player;
         // mirror it so the in-app button doesn't keep showing the old state.
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) lastAudibleAt = System.currentTimeMillis()
+        }
+
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             PreloadDiag.log("player", "playWhenReady=$playWhenReady reason=$reason")
             if (!isCrossfading) boundState?.updatePlayingState(playWhenReady)
@@ -1703,17 +1707,21 @@ object SongPlayer {
             // tela mostrando "tocando". Rearma e, se não sair, avança a fila.
             if (playbackState == Player.STATE_IDLE && !isCrossfading &&
                 (player?.mediaItemCount ?: 0) > 0 &&
-                boundState?.playingState?.value == true
+                (boundState?.playingState?.value == true ||
+                    System.currentTimeMillis() - lastAudibleAt < 15_000L)
             ) {
                 scope.launch {
                     kotlinx.coroutines.delay(600)
                     val p = player ?: return@launch
-                    if (p.playbackState != Player.STATE_IDLE || boundState?.playingState?.value != true) return@launch
+                    if (p.playbackState != Player.STATE_IDLE) return@launch
                     PreloadDiag.log("player", "IDLE persistente -> prepare+play")
                     runCatching { p.prepare() }
                     runCatching { p.play() }
                     kotlinx.coroutines.delay(1500)
-                    if (player?.playbackState == Player.STATE_IDLE && boundState?.playingState?.value == true) {
+                    if (player?.playbackState == Player.STATE_IDLE &&
+                        (boundState?.playingState?.value == true ||
+                            System.currentTimeMillis() - lastAudibleAt < 15_000L)
+                    ) {
                         PreloadDiag.log("player", "ainda IDLE -> avança fila")
                         onTrackEnded?.invoke()
                     }
@@ -1900,6 +1908,8 @@ object SongPlayer {
     @Volatile private var secondaryPlayerFilter: com.azeitao.vinyuimusic.audio.CrossfadeFilterAudioProcessor? = null
     @Volatile private var isCrossfading = false
     @Volatile private var crossfadeJob: kotlinx.coroutines.Job? = null
+    /** Último instante em que houve áudio real (ms), para detectar mudez logo após a troca. */
+    @Volatile private var lastAudibleAt: Long = 0L
     @Volatile private var positionWatchJob: kotlinx.coroutines.Job? = null
     @Volatile private var pendingNextSong: com.azeitao.vinyuimusic.data.entity.SongsModel? = null
     @Volatile private var pendingNextSongIdx: Int = 0
