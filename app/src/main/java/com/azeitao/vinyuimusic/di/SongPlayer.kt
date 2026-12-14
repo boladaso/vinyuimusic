@@ -374,6 +374,11 @@ object SongPlayer {
         }
         startPositionWatch()
         startAudioWatchdog(song, streamUrl, appContext)
+        // A janela de pré-carga foi adiada enquanto a atual resolvia; refaz agora.
+        scope.launch {
+            kotlinx.coroutines.delay(1_500)
+            boundState?.let { st -> prefetchQueueWindow(st.queue.value, st.songIndex.value, appContext) }
+        }
         // A replay (stream cached, so no quick start) upgrades too; quick start calls it itself.
         if (lookahead) upgradeToFlac(song, appContext)
     }
@@ -851,6 +856,14 @@ object SongPlayer {
         context: Context,
     ) {
         if (index < 0 || queue.isEmpty()) return
+        // Não competir com a faixa atual: no início de uma playlist a atual
+        // ainda está resolvendo/baixando, e abrir 6 downloads lossless juntos
+        // fazia a primeira música demorar minutos. A janela é recalculada
+        // quando a atual começar a tocar.
+        if (player?.isPlaying != true) {
+            PreloadDiag.log("preload", "adiada: faixa atual ainda não está tocando")
+            return
+        }
         val ctx = context.applicationContext
         val current = queue.getOrNull(index)
         PreloadDiag.log(
