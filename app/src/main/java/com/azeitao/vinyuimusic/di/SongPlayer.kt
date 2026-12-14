@@ -860,7 +860,7 @@ object SongPlayer {
         // ainda está resolvendo/baixando, e abrir 6 downloads lossless juntos
         // fazia a primeira música demorar minutos. A janela é recalculada
         // quando a atual começar a tocar.
-        if (player?.isPlaying != true) {
+        if (!isPlayingNow) {
             PreloadDiag.log("preload", "adiada: faixa atual ainda não está tocando")
             return
         }
@@ -1697,6 +1697,7 @@ object SongPlayer {
         // Play/pause from the notification, headset or car goes straight to the player;
         // mirror it so the in-app button doesn't keep showing the old state.
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            isPlayingNow = isPlaying
             if (isPlaying) lastAudibleAt = System.currentTimeMillis()
         }
 
@@ -1932,6 +1933,8 @@ object SongPlayer {
     @Volatile private var lastAudibleAt: Long = 0L
     /** true só quando a pausa foi pedida pelo usuário (não por transição/erro). */
     @Volatile private var userPaused = false
+    /** Espelho de player.isPlaying, atualizado na main (o player não pode ser lido fora dela). */
+    @Volatile private var isPlayingNow = false
     @Volatile private var positionWatchJob: kotlinx.coroutines.Job? = null
     @Volatile private var pendingNextSong: com.azeitao.vinyuimusic.data.entity.SongsModel? = null
     @Volatile private var pendingNextSongIdx: Int = 0
