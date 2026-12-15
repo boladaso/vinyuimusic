@@ -1729,22 +1729,24 @@ object SongPlayer {
                 (boundState?.playingState?.value == true ||
                     System.currentTimeMillis() - lastAudibleAt < 15_000L)
             ) {
-                scope.launch {
-                    kotlinx.coroutines.delay(600)
-                    val p = player ?: return@launch
-                    if (p.playbackState != Player.STATE_IDLE) return@launch
+                // Todo acesso ao player acontece na main thread: o ExoPlayer
+                // lança IllegalStateException se for lido fora dela.
+                mainHandler.postDelayed({
+                    val p = player ?: return@postDelayed
+                    if (p.playbackState != Player.STATE_IDLE) return@postDelayed
                     PreloadDiag.log("player", "IDLE persistente -> prepare+play")
                     runCatching { p.prepare() }
                     runCatching { p.play() }
-                    kotlinx.coroutines.delay(1500)
-                    if (player?.playbackState == Player.STATE_IDLE &&
-                        (boundState?.playingState?.value == true ||
-                            System.currentTimeMillis() - lastAudibleAt < 15_000L)
-                    ) {
-                        PreloadDiag.log("player", "ainda IDLE -> avança fila")
-                        onTrackEnded?.invoke()
-                    }
-                }
+                    mainHandler.postDelayed({
+                        if (player?.playbackState != Player.STATE_IDLE) return@postDelayed
+                        if (boundState?.playingState?.value == true ||
+                            System.currentTimeMillis() - lastAudibleAt < 15_000L
+                        ) {
+                            PreloadDiag.log("player", "ainda IDLE -> avança fila")
+                            onTrackEnded?.invoke()
+                        }
+                    }, 1500L)
+                }, 600L)
             }
         }
 
